@@ -1,0 +1,3139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citron — Recruitment &amp; Branch Deployment Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hero-font: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #EEF1FB;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    .hero-board-title {
+      font-family: var(--hero-font);
+    }
+
+    .corkboard-surface {
+      background-color: #9C734B;
+      background-image:
+        radial-gradient(rgba(52, 31, 13, 0.24) 1px, transparent 0),
+        radial-gradient(rgba(255, 232, 198, 0.14) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      box-shadow: inset 0 2px 12px rgba(34, 18, 5, 0.35);
+    }
+
+    .sticky-amber { background-color: #FEF08A; color: #422006; }
+    .sticky-sky { background-color: #BAE6FD; color: #0C4A6E; }
+    .sticky-rose { background-color: #FECDD3; color: #4C0519; }
+    .sticky-lime { background-color: #D9F99D; color: #1A2E05; }
+    .sticky-violet { background-color: #DDD6FE; color: #2E1065; }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-200 selection:text-indigo-950">
+
+  <!-- ===================================================================== -->
+  <!-- 1. AUTH SHELL (SPLIT-SCREEN LOGIN)                                    -->
+  <!-- ===================================================================== -->
+  <div id="auth-shell" class="min-h-screen flex flex-col lg:flex-row bg-[#0B0E1A]">
+    <!-- Left Brand Panel -->
+    <div class="lg:w-1/2 bg-gradient-to-br from-[#0F1324] via-[#171C38] to-[#231942] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+      <div class="relative z-10 flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-lime-300 text-slate-950 font-black flex items-center justify-center text-sm shadow-sm">C</span>
+        <div>
+          <p class="text-xs font-extrabold tracking-widest uppercase text-lime-300">Citron Workspace</p>
+          <p class="text-xs text-slate-300">Offline-First Operations</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 my-10 lg:my-0 space-y-5 max-w-lg">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          100% Local Storage + IndexedDB Sync
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          Recruitment &amp; branch deployment
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Track staffing requirements, deployment updates, 14-step candidate progression, cutoff liquidations, calendar events, and corkboard sticky notes.
+        </p>
+      </div>
+
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 border-t border-white/10 pt-4">
+        <span>Citron Offline Workspace</span>
+        <span>v3.0 Offline PWA</span>
+      </div>
+    </div>
+
+    <!-- Right Sign-In Panel -->
+    <div class="lg:w-1/2 bg-white flex items-center justify-center p-6 sm:p-12">
+      <div class="w-full max-w-md space-y-6">
+        <div class="space-y-1.5">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#5B5CE6]">Workspace Access</p>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Sign in to Citron</h2>
+          <p class="text-sm text-slate-500">Enter an approved workspace e-mail address to continue.</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              E-mail address
+            </label>
+            <input
+              id="login-email-input"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="name@example.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-sm font-medium text-slate-900"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white font-bold text-sm shadow-sm transition cursor-pointer"
+          >
+            Enter Workspace →
+          </button>
+        </form>
+        <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 pt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APP SHELL                                                     -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#5B5CE6] text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Left: Brand + Primary View Switcher -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            id="brand-menu-btn"
+            type="button"
+            title="Workspace Menu & Backup"
+            class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer"
+          >
+            <span class="w-5 h-5 rounded-md bg-lime-300 text-slate-950 font-black flex items-center justify-center text-xs">C</span>
+            <span>Citron</span>
+          </button>
+
+          <nav aria-label="Primary Views" class="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              data-view-target="todo"
+              class="view-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            >
+              To-Do List
+            </button>
+            <button
+              type="button"
+              data-view-target="progression"
+              class="view-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            >
+              Progression Tracker
+            </button>
+            <button
+              type="button"
+              data-view-target="liquidation"
+              class="view-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            >
+              Liquidation
+            </button>
+            <button
+              type="button"
+              data-view-target="calendar"
+              class="view-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
+            >
+              Calendar
+            </button>
+          </nav>
+        </div>
+
+        <!-- Right: Save Status, Export/Import JSON, Customize Header, Sign Out, Right-End Pill -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span id="save-status-indicator" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold text-emerald-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+            <span id="save-status-text">Saved offline</span>
+          </span>
+
+          <span id="active-user-pill" class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold text-white/90"></span>
+
+          <button
+            id="open-customize-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Customize Header
+          </button>
+
+          <button
+            id="sign-out-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Sign Out
+          </button>
+
+          <!-- Right-End Pill: Sticky Notes + Palette -->
+          <div class="inline-flex items-center rounded-full bg-white/15 border border-white/20 p-0.5 shadow-sm">
+            <button
+              id="open-sticky-notes-btn"
+              type="button"
+              title="Sticky Note Board"
+              aria-label="Open Sticky Note Board"
+              class="w-8 h-8 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l7-7V5a2 2 0 0 0-2-2z" />
+                <polyline points="14 21 14 14 21 14" />
+              </svg>
+            </button>
+            <button
+              id="open-palette-btn"
+              type="button"
+              title="Background Color Palette"
+              aria-label="Open Background Color Palette"
+              class="w-8 h-8 rounded-full hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+      <!-- List Tabs Strip Above Hero Board (Deployment Tracker + Empty Custom List Tabs + + New List) -->
+      <div id="todo-list-tabs-bar" class="flex flex-wrap items-center justify-between gap-2">
+        <div id="todo-list-tabs-list" class="flex flex-wrap items-center gap-1.5"></div>
+        <button
+          id="open-new-list-modal-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-[#5B5CE6] border border-indigo-200 font-extrabold text-xs shadow-sm transition cursor-pointer"
+        >
+          <span>+ New List</span>
+        </button>
+      </div>
+
+      <!-- Context-Aware Hero Board -->
+      <section id="hero-board" class="relative rounded-3xl overflow-hidden text-white shadow-lg transition-all">
+        <div id="hero-bg-layer" class="absolute inset-0 bg-cover bg-center"></div>
+        <div id="hero-tint-layer" class="absolute inset-0"></div>
+
+        <div class="relative z-10 p-5 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <p id="hero-kicker" class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-200">
+                DEPLOYMENT TRACKER · MAIN LIST
+              </p>
+              <h1 id="hero-title" class="hero-board-title text-2xl sm:text-4xl font-black tracking-tight">
+                Branch Deployment &amp; Staffing
+              </h1>
+              <p id="hero-subtitle" class="text-xs sm:text-sm text-slate-200/90 max-w-2xl">
+                Track branch staffing replacements, buffers, and 5-step deployment progress.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start">
+              <span id="hero-kpi-badge" class="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm text-xs font-extrabold text-white">
+                0/6 done
+              </span>
+              <button
+                id="copy-summary-btn"
+                type="button"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shadow-sm transition cursor-pointer"
+              >
+                Copy Summary
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress / Remaining Balance Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="hero-bar-left-label">Completion Progress</span>
+              <span id="hero-bar-right-label">0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-white/15 overflow-hidden p-0.5">
+              <div
+                id="hero-progress-fill"
+                class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-300"
+                style="width: 0%;"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Filter Pills (Shown on To-Do View) -->
+          <div id="hero-todo-filters" class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              data-todo-filter="all"
+              class="todo-filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              data-todo-filter="not_done"
+              class="todo-filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer"
+            >
+              Not Done
+            </button>
+            <button
+              type="button"
+              data-todo-filter="done"
+              class="todo-filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: TO-DO LIST                                                  -->
+      <!-- =================================================================== -->
+      <section id="view-todo" class="space-y-4">
+        <!-- Custom Tab Banner + Remove List Button -->
+        <div id="todo-active-tab-banner" class="hidden flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold uppercase">New List Tab</span>
+            <span id="custom-tab-heading" class="font-bold text-sm text-slate-900 truncate"></span>
+            <span class="text-xs text-slate-400">0 branches</span>
+          </div>
+          <button
+            id="remove-current-tab-btn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+          >
+            <span>Remove List</span>
+          </button>
+        </div>
+
+        <!-- Branch Checklist Header Card -->
+        <div id="todo-main-header-card" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Branch Deployment Checklist</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Drag branches or tasks to reorder. Click a task to open its 5-item checklist (including BACKED OUT) &amp; note box.
+            </p>
+          </div>
+          <button
+            id="open-add-branch-btn"
+            type="button"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+          >
+            + Add Branch
+          </button>
+        </div>
+
+        <!-- Branches Container -->
+        <div id="branches-container" class="space-y-4"></div>
+
+        <!-- Empty Custom List Tab Container -->
+        <div id="empty-custom-tab-container" class="hidden bg-white border border-dashed border-slate-300 rounded-3xl p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center mx-auto text-lg">+</div>
+          <h3 id="empty-custom-tab-title" class="text-lg font-extrabold text-slate-900"></h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">
+            No branches yet. Add a branch to start organizing tasks in this list, or remove this list tab anytime.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              id="empty-tab-add-branch-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold transition cursor-pointer"
+            >
+              Add branch
+            </button>
+            <button
+              id="empty-tab-remove-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+            >
+              Remove This List
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: PROGRESSION TRACKER (14 STEPS)                              -->
+      <!-- =================================================================== -->
+      <section id="view-progression" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Candidate Progression Cards</h2>
+            <p class="text-xs text-slate-500">Track 14 recruitment progression steps &amp; deployment status per candidate.</p>
+          </div>
+
+          <form id="add-candidate-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
+            <input
+              id="candidate-name-input"
+              type="text"
+              required
+              placeholder="Candidate name (e.g. Juan Dela Cruz)"
+              class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <input
+              id="candidate-branch-input"
+              type="text"
+              required
+              placeholder="Target branch (e.g. LANCASTER)"
+              class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <button
+              type="submit"
+              class="sm:col-span-3 px-4 py-2.5 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+            >
+              + Add Candidate
+            </button>
+          </form>
+        </div>
+
+        <div id="progression-candidates-container" class="space-y-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: LIQUIDATION & EXPENSE TRACKER                               -->
+      <!-- =================================================================== -->
+      <section id="view-liquidation" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="cutoff-pills-container" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex items-center gap-2">
+              <button
+                id="new-cutoff-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] text-xs font-extrabold transition cursor-pointer"
+              >
+                + New Cutoff
+              </button>
+              <button
+                id="delete-cutoff-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+              >
+                Delete Cutoff
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="cutoff-label-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cutoff Label</label>
+              <input id="cutoff-label-input" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="cutoff-budget-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Allocated Budget (₱)</label>
+              <input id="cutoff-budget-input" type="number" min="0" step="0.01" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="cutoff-advance-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cash Advance (₱)</label>
+              <input id="cutoff-advance-input" type="number" min="0" step="0.01" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cutoff-notes-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cutoff Liquidation Notes</label>
+            <textarea
+              id="cutoff-notes-input"
+              rows="2"
+              placeholder="Record cash advance reference, receipt notes, or reimbursement details..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              id="save-cutoff-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer"
+            >
+              Save Cutoff
+            </button>
+          </div>
+        </div>
+
+        <!-- Log Expense Form -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Log Expense Item</h3>
+          <form id="add-expense-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input
+              id="expense-desc-input"
+              type="text"
+              required
+              placeholder="Expense description (e.g. Fare, Supplies)"
+              class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <input
+              id="expense-receipt-input"
+              type="text"
+              placeholder="Receipt / OR # (optional)"
+              class="sm:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <input
+              id="expense-amount-input"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              placeholder="Amount (₱)"
+              class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <button
+              type="submit"
+              class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+            >
+              + Add Expense
+            </button>
+          </form>
+        </div>
+
+        <!-- Expenses List -->
+        <div id="expenses-list-container" class="space-y-2.5"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: CALENDAR                                                    -->
+      <!-- =================================================================== -->
+      <section id="view-calendar" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="calendar-month-heading" class="text-base sm:text-lg font-extrabold text-slate-900">December 2026</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="cal-prev-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">← Prev</button>
+              <button id="cal-today-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] text-xs font-extrabold cursor-pointer">Today</button>
+              <button id="cal-next-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Next →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+          </div>
+
+          <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+              What Happened · <span id="calendar-selected-date-label" class="text-[#5B5CE6]"></span>
+            </h3>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quick Chips</p>
+            <div id="calendar-quick-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Event Presets</p>
+            <div id="calendar-event-presets" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <form id="custom-calendar-event-form" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="custom-calendar-event-input"
+              type="text"
+              placeholder="Custom event or schedule note..."
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"
+            />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">
+              + Add Event
+            </button>
+          </form>
+
+          <div id="calendar-date-items" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODALS                                                             -->
+  <!-- ===================================================================== -->
+
+  <!-- New List Modal -->
+  <div id="new-list-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">New list</h3>
+          <p class="text-xs text-slate-500">The list appears as a new tab in the workspace.</p>
+        </div>
+        <button type="button" data-close-modal="new-list-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="new-list-form" class="space-y-4">
+        <div>
+          <label for="new-list-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">List name</label>
+          <input
+            id="new-list-name-input"
+            type="text"
+            required
+            placeholder="e.g. December deployments"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-sm"
+          />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="new-list-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Create list</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Branch Modal -->
+  <div id="add-branch-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Add Branch</h3>
+        <button type="button" data-close-modal="add-branch-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="add-branch-form" class="space-y-3">
+        <div>
+          <label for="new-branch-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Branch Name</label>
+          <input id="new-branch-name-input" type="text" required placeholder="e.g. MOLINO BOULEVARD" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="new-branch-task-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Initial Task / Staffing Requirement</label>
+          <input id="new-branch-task-input" type="text" required placeholder="e.g. DEPLOYMENT FOR 2 MALE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="new-branch-status-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status Note (optional)</label>
+          <input id="new-branch-status-input" type="text" placeholder="STATUS: Screening applicants" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="add-branch-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Add Branch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="add-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="add-task-modal-title" class="text-lg font-black text-slate-900">Add Task</h3>
+        <button type="button" data-close-modal="add-task-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="add-task-form" class="space-y-3">
+        <input id="add-task-branch-id" type="hidden" />
+        <div>
+          <label for="new-task-title-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Task / Deployment Title</label>
+          <input id="new-task-title-input" type="text" required placeholder="e.g. DEPLOYMENT FOR 1 FEMALE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="new-task-status-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status Note (optional)</label>
+          <input id="new-task-status-input" type="text" placeholder="STATUS: Completing requirements" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="add-task-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Task Modal (To-Do List) -->
+  <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Edit Task</h3>
+        <button type="button" data-close-modal="edit-task-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="edit-task-form" class="space-y-3">
+        <input id="edit-task-branch-id" type="hidden" />
+        <input id="edit-task-id" type="hidden" />
+        <div>
+          <label for="edit-task-title-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Task / Deployment Title</label>
+          <input id="edit-task-title-input" type="text" required placeholder="e.g. DEPLOYMENT FOR 1 FEMALE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="edit-task-status-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status Note (optional)</label>
+          <input id="edit-task-status-input" type="text" placeholder="STATUS: Completing requirements" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="edit-task-note-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Task Note (optional)</label>
+          <textarea id="edit-task-note-input" rows="2" placeholder="Add deployment notes or applicant details..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-task-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Candidate Modal (Progression Tracker) -->
+  <div id="edit-candidate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Edit Candidate</h3>
+        <button type="button" data-close-modal="edit-candidate-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="edit-candidate-form" class="space-y-3">
+        <input id="edit-candidate-id" type="hidden" />
+        <div>
+          <label for="edit-candidate-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Candidate Name</label>
+          <input id="edit-candidate-name-input" type="text" required placeholder="e.g. Kyla Cordero" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="edit-candidate-branch-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Target Branch</label>
+          <input id="edit-candidate-branch-input" type="text" required placeholder="e.g. LANCASTER" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+        <div>
+          <label for="edit-candidate-date-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Deployment Date (optional override)</label>
+          <input id="edit-candidate-date-input" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-candidate-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customize Header Modal -->
+  <div id="customize-header-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Customize Hero Header</h3>
+        <button type="button" data-close-modal="customize-header-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="hero-custom-title-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Custom Header Title (leave blank for view default)</label>
+          <input id="hero-custom-title-input" type="text" placeholder="e.g. Q4 Branch Deployment Command" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="hero-font-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Header Font</label>
+            <select id="hero-font-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold">
+              <option value="sans">Inter / Sans</option>
+              <option value="jakarta">Plus Jakarta Sans</option>
+              <option value="mono">JetBrains Mono</option>
+              <option value="serif">Georgia Serif</option>
+            </select>
+          </div>
+          <div>
+            <label for="hero-tint-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Overlay Tint</label>
+            <input id="hero-tint-input" type="color" value="#121629" class="w-full h-10 px-1 py-1 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+            <span>Overlay Opacity</span>
+            <span id="hero-opacity-label">92%</span>
+          </div>
+          <input id="hero-opacity-range" type="range" min="20" max="100" value="92" class="w-full accent-[#5B5CE6] cursor-pointer" />
+        </div>
+
+        <div>
+          <label for="hero-bg-image-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Custom Header Image</label>
+          <input id="hero-bg-image-input" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button id="reset-hero-customize-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Reset Default</button>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="customize-header-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Close</button>
+          <button id="save-hero-customize-btn" type="button" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Apply Header</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Palette Modal -->
+  <div id="palette-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Page Background Color</h3>
+          <p class="text-xs text-slate-500">Pick a preset swatch or choose any custom color.</p>
+        </div>
+        <button id="close-bg-btn" type="button" aria-label="Close Background Color Switcher" data-close-modal="palette-modal" class="relative z-10 pointer-events-auto w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="bg-swatches-grid" class="grid grid-cols-4 gap-2"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <span>Custom Color:</span>
+          <input id="custom-bg-color-input" type="color" value="#EEF1FB" class="w-9 h-8 rounded-lg border border-slate-200 cursor-pointer" />
+        </label>
+        <button type="button" data-close-modal="palette-modal" class="pointer-events-auto px-4 py-2 rounded-xl bg-[#5B5CE6] text-white text-xs font-extrabold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Note Board Modal (Corkboard) -->
+  <div id="sticky-notes-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">Corkboard Sticky Notes</h3>
+          <p class="text-xs text-slate-500">Organize quick reminders across Main, Work, Family, or Trash.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="sticky-notes-modal" class="pointer-events-auto px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Done</button>
+          <button id="close-corkboard-btn" type="button" aria-label="Close Corkboard Sticky Notes" data-close-modal="sticky-notes-modal" class="relative z-10 pointer-events-auto w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Board Tabs + Move All to Trash -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="sticky-board-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="sticky-move-all-trash-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
+          Move All to Trash
+        </button>
+      </div>
+
+      <!-- Add Sticky Note Form -->
+      <form id="add-sticky-note-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        <input id="sticky-title-input" type="text" placeholder="Note title..." class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+        <input id="sticky-body-input" type="text" required placeholder="Write a sticky note..." class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        <select id="sticky-color-select" class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+          <option value="amber">Amber</option>
+          <option value="sky">Sky</option>
+          <option value="rose">Rose</option>
+          <option value="lime">Lime</option>
+          <option value="violet">Violet</option>
+        </select>
+        <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">
+          + Add Sticky Note
+        </button>
+      </form>
+
+      <!-- Corkboard Surface -->
+      <div id="corkboard-notes-grid" class="corkboard-surface rounded-2xl p-4 flex-1 overflow-y-auto custom-scrollbar grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 min-h-[240px]"></div>
+    </div>
+  </div>
+
+  <!-- Workspace Menu Modal (Backup / Restore / Reset) -->
+  <div id="workspace-menu-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Citron Workspace &amp; Backup</h3>
+          <p class="text-xs text-slate-500">Export or import a JSON snapshot, or reset the initial branch list.</p>
+        </div>
+        <button type="button" data-close-modal="workspace-menu-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="export-json-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer">
+          Export Workspace JSON
+        </button>
+        <label class="block w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold text-center transition cursor-pointer">
+          <span>Import Workspace JSON</span>
+          <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="reset-demo-data-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">
+          Reset Initial Branch List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-white/10"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * HARDENED MULTI-LAYER PERSISTENCE (citronStorage)
+       * ===================================================================== */
+      var memoryStore = {};
+      var storageAvailable = false;
+      var DB_NAME = 'CitronDB';
+      var DB_VERSION = 1;
+      var DB_STORE = 'app_state';
+      var STATE_RECORD_ID = 'citron_workspace_v3_record';
+      var SESSION_KEY = 'citron_pwa_session_v3';
+      var STATE_KEY = 'citron_pwa_state_v3';
+      var WINDOW_NAME_PREFIX = 'CITRON_V3_SNAPSHOT:';
+      var dbInstance = null;
+
+      try {
+        var probeKey = '__citron_probe_v3__';
+        window.localStorage.setItem(probeKey, '1');
+        window.localStorage.removeItem(probeKey);
+        storageAvailable = true;
+      } catch (err) {
+        storageAvailable = false;
+      }
+
+      function setSaveStatus(label) {
+        var txtEl = document.getElementById('save-status-text');
+        if (txtEl) txtEl.textContent = label;
+      }
+
+      function readStorage(key) {
+        try {
+          if (storageAvailable) {
+            var val = window.localStorage.getItem(key);
+            if (val !== null) {
+              memoryStore[key] = val;
+              return val;
+            }
+          }
+        } catch (err) {
+          storageAvailable = false;
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+
+      function writeStorage(key, value) {
+        memoryStore[key] = value;
+        try {
+          if (storageAvailable) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (err) {
+          storageAvailable = false;
+        }
+      }
+
+      function removeStorage(key) {
+        delete memoryStore[key];
+        try {
+          if (storageAvailable) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {
+          storageAvailable = false;
+        }
+      }
+
+      function openCitronDB(callback) {
+        if (dbInstance) {
+          callback(null, dbInstance);
+          return;
+        }
+        if (!window.indexedDB) {
+          callback(new Error('IndexedDB unavailable'), null);
+          return;
+        }
+        try {
+          var req = window.indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = function (event) {
+            var db = event.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = function (event) {
+            dbInstance = event.target.result;
+            callback(null, dbInstance);
+          };
+          req.onerror = function (event) {
+            callback(event.target.error || new Error('IndexedDB open failed'), null);
+          };
+        } catch (err) {
+          callback(err, null);
+        }
+      }
+
+      function writeIndexedDBSnapshot(payloadObj) {
+        openCitronDB(function (err, db) {
+          if (err || !db) return;
+          try {
+            var tx = db.transaction([DB_STORE], 'readwrite');
+            var store = tx.objectStore(DB_STORE);
+            store.put({
+              id: STATE_RECORD_ID,
+              updatedAt: Number(payloadObj.updatedAt) || Date.now(),
+              payload: payloadObj
+            });
+          } catch (txErr) {
+            // Safe fallback
+          }
+        });
+      }
+
+      function readIndexedDBSnapshot(callback) {
+        openCitronDB(function (err, db) {
+          if (err || !db) {
+            callback(null);
+            return;
+          }
+          try {
+            var tx = db.transaction([DB_STORE], 'readonly');
+            var store = tx.objectStore(DB_STORE);
+            var req = store.get(STATE_RECORD_ID);
+            req.onsuccess = function () {
+              callback(req.result && req.result.payload ? req.result.payload : null);
+            };
+            req.onerror = function () {
+              callback(null);
+            };
+          } catch (readErr) {
+            callback(null);
+          }
+        });
+      }
+
+      function writeWindowNameFallback(payloadObj) {
+        try {
+          var slim = Object.assign({}, payloadObj, {
+            heroConfig: Object.assign({}, payloadObj.heroConfig || {}, { bgImage: '' })
+          });
+          var encoded = WINDOW_NAME_PREFIX + JSON.stringify(slim);
+          if (encoded.length < 1800000) {
+            window.name = encoded;
+          }
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+
+      function readWindowNameFallback() {
+        try {
+          var rawName = typeof window.name === 'string' ? window.name : '';
+          if (rawName.indexOf(WINDOW_NAME_PREFIX) === 0) {
+            var parsed = JSON.parse(rawName.slice(WINDOW_NAME_PREFIX.length));
+            return parsed && typeof parsed === 'object' ? parsed : null;
+          }
+        } catch (err) {
+          return null;
+        }
+        return null;
+      }
+
+      var citronStorage = {
+        saveSyncAndAsync: function (stateObj) {
+          try {
+            stateObj.updatedAt = Date.now();
+            var serialized = JSON.stringify(stateObj);
+            writeStorage(STATE_KEY, serialized);
+            writeWindowNameFallback(stateObj);
+            writeIndexedDBSnapshot(stateObj);
+            var nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            setSaveStatus('Saved ' + nowTime);
+          } catch (err) {
+            setSaveStatus('Memory active');
+          }
+        },
+        loadLocalAndWindowName: function () {
+          var candidates = [];
+          try {
+            var lsRaw = readStorage(STATE_KEY);
+            if (lsRaw) {
+              var lsObj = JSON.parse(lsRaw);
+              if (lsObj && typeof lsObj === 'object') candidates.push(lsObj);
+            }
+          } catch (err) {
+            // Safe fallback
+          }
+          var wnObj = readWindowNameFallback();
+          if (wnObj) candidates.push(wnObj);
+
+          if (candidates.length === 0) return null;
+          candidates.sort(function (a, b) {
+            return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+          });
+          return candidates[0];
+        }
+      };
+
+      /* =====================================================================
+       * CONSTANTS & SEED DATA
+       * ===================================================================== */
+      var DEFAULT_APPROVED_EMAILS = ['rogenesis30@gmail.com', 'ky.psmpc@gmail.com'];
+
+      var FIVE_STEP_TEMPLATE = [
+        'Interview',
+        'Completion of Requirements',
+        'Contract Signing',
+        'Orientation',
+        'Deployment',
+        'BACKED OUT'
+      ];
+
+      var CANDIDATE_PROGRESSION_STEPS = [
+        '1. INTERVIEW',
+        '2. COMPLETION OF REQUIREMENTS',
+        '3. CONTRACT SIGNING',
+        '4. BRAND ORIENTATION'
+      ];
+
+      var CALENDAR_QUICK_CHIPS = [
+        { label: 'Orientation', color: '#8B5CF6' },
+        { label: 'Interview', color: '#EF4444' },
+        { label: 'In House', color: '#F97316' },
+        { label: 'Contract Signing', color: '#EAB308' },
+        { label: 'Deployment', color: '#16A34A' },
+        { label: 'Cubao', color: '#2563EB' },
+        { label: 'Day Off', color: '#C0C4CC' },
+        { label: 'Others', color: '#64748B' }
+      ];
+
+      var CALENDAR_EVENT_PRESETS = [
+        'Christmas party',
+        'Thanksgiving party',
+        'General meeting',
+        'Meeting'
+      ];
+
+      var BG_PRESETS = [
+        { name: 'Indigo Mist', hex: '#EEF1FB' },
+        { name: 'Soft Alabaster', hex: '#F8FAFC' },
+        { name: 'Warm Sand', hex: '#FAF6F0' },
+        { name: 'Mint Dew', hex: '#F1F8F5' },
+        { name: 'Lavender Cloud', hex: '#F5F3FF' },
+        { name: 'Sky Breeze', hex: '#EFF6FF' },
+        { name: 'Rose Quartz', hex: '#FFF1F2' },
+        { name: 'Slate Dusk', hex: '#E2E8F0' }
+      ];
+
+      function makeChecklist(backedOut) {
+        return FIVE_STEP_TEMPLATE.map(function (label, idx) {
+          return {
+            id: 'step_' + idx + '_' + Math.random().toString(36).slice(2, 7),
+            label: label,
+            done: false,
+            disabled: Boolean(backedOut && label === 'BACKED OUT')
+          };
+        });
+      }
+
+      function createDefaultBranches() {
+        return [
+          {
+            id: 'br_kawit',
+            code: '01',
+            name: 'KAWIT CENTENNIAL',
+            tasks: [
+              {
+                id: 't_kawit_1',
+                title: 'DEPLOYMENT FOR REPLACEMENT 1 FEMALE AND 3 MALE',
+                statusText: 'STATUS: Applicants are still completing their requirements; 3 applicants (FEMALE); With Buffer • 1 Deployment of Female | Sourcing of Male Applicant',
+                done: false,
+                expanded: false,
+                note: '',
+                checklist: makeChecklist(false)
+              }
+            ]
+          },
+          {
+            id: 'br_dasma',
+            code: '02',
+            name: 'DASMA HIGHWAY',
+            tasks: [
+              {
+                id: 't_dasma_1',
+                title: 'REPLACEMENT FOR 1 MALE',
+                statusText: 'STATUS: Applicants are still completing their requirements; 3 applicants; With Buffer; Deadline for Completion of Requirements: Nov 26 and Dec 1',
+                done: false,
+                expanded: false,
+                note: '',
+                checklist: makeChecklist(false)
+              }
+            ]
+          },
+          {
+            id: 'br_bacoor',
+            code: '03',
+            name: 'SM BACOOR',
+            tasks: [
+              {
+                id: 't_bacoor_1',
+                title: "BUFFER FOR MALE'S",
+                statusText: 'STATUS: Applicants are still completing their requirements',
+                done: false,
+                expanded: false,
+                note: '',
+                checklist: makeChecklist(false)
+              }
+            ]
+          },
+          {
+            id: 'br_lancaster',
+            code: '04',
+            name: 'LANCASTER',
+            tasks: [
+              {
+                id: 't_lancaster_1',
+                title: 'DEPLOYMENT FOR 2 MALE',
+                statusText: 'STATUS: Waiting for Brand Orientation; Deployment 25 - Wednesday',
+                done: false,
+                expanded: false,
+                note: '',
+                checklist: makeChecklist(false)
+              },
+              {
+                id: 't_lancaster_2',
+                title: 'DEPLOYMENT FOR 1 FEMALE',
+                statusText: 'STATUS: Pending deployment',
+                done: false,
+                expanded: false,
+                note: '',
+                checklist: makeChecklist(false)
+              }
+            ]
+          }
+        ];
+      }
+
+      function createDefaultState() {
+        return {
+          updatedAt: Date.now(),
+          hasCustomState: false,
+          approvedEmails: DEFAULT_APPROVED_EMAILS.slice(),
+          activeView: 'todo',
+          todoFilter: 'all',
+          activeTodoTabId: 'deployment_tracker',
+          customListTabs: [],
+          branches: createDefaultBranches(),
+          candidates: [],
+          liquidation: {
+            activeCutoffId: 'cutoff_1',
+            cutoffs: [
+              {
+                id: 'cutoff_1',
+                label: 'Dec 1 – Dec 15, 2026',
+                budget: 5000,
+                cashAdvance: 0,
+                notes: '',
+                expenses: []
+              }
+            ]
+          },
+          calendar: {
+            year: 2026,
+            month: 11,
+            selectedDate: '2026-12-01',
+            entriesByDate: {}
+          },
+          stickyNotes: [
+            {
+              id: 'sn_1',
+              board: 'Main',
+              title: 'Daily Huddle',
+              body: 'Follow up Kawit & Dasma requirements deadlines.',
+              color: 'amber'
+            },
+            {
+              id: 'sn_2',
+              board: 'Work',
+              title: 'Buffer Pool',
+              body: 'Track male & female applicants for upcoming deployments.',
+              color: 'lime'
+            }
+          ],
+          activeStickyBoard: 'Main',
+          bgColor: '#EEF1FB',
+          heroConfig: {
+            customTitle: '',
+            fontKey: 'sans',
+            tintColor: '#121629',
+            opacity: 92,
+            bgImage: ''
+          }
+        };
+      }
+
+      function hydrateStateFromSnapshot(parsed) {
+        var def = createDefaultState();
+        if (!parsed || typeof parsed !== 'object') return def;
+        var merged = Object.assign({}, def, parsed);
+        merged.updatedAt = Number(parsed.updatedAt) || Date.now();
+        merged.hasCustomState = true;
+
+        if (!Array.isArray(merged.approvedEmails) || merged.approvedEmails.length === 0) {
+          merged.approvedEmails = DEFAULT_APPROVED_EMAILS.slice();
+        }
+        if (!Array.isArray(merged.branches)) {
+          merged.branches = createDefaultBranches();
+        } else {
+          merged.branches.forEach(function (br) {
+            (br.tasks || []).forEach(function (tk) {
+              var oldSteps = Array.isArray(tk.checklist) ? tk.checklist : [];
+              var backedOutStep = oldSteps.find(function (s) { return s && s.label === 'BACKED OUT'; });
+              var isBackedOut = Boolean(backedOutStep && backedOutStep.done);
+              var isUpdated = oldSteps.length === FIVE_STEP_TEMPLATE.length &&
+                FIVE_STEP_TEMPLATE.every(function (lbl, idx) {
+                  return oldSteps[idx] && oldSteps[idx].label === lbl;
+                });
+              if (!isUpdated) {
+                tk.checklist = FIVE_STEP_TEMPLATE.map(function (label, idx) {
+                  var matched = oldSteps[idx];
+                  var keepDone = matched && matched.label !== 'BACKED OUT' && label !== 'BACKED OUT' ? Boolean(matched.done) : false;
+                  if (label === 'BACKED OUT') keepDone = isBackedOut;
+                  return {
+                    id: (matched && matched.id) ? matched.id : ('step_' + idx + '_' + Math.random().toString(36).slice(2, 7)),
+                    label: label,
+                    done: keepDone,
+                    disabled: label === 'BACKED OUT' ? false : isBackedOut
+                  };
+                });
+              }
+            });
+          });
+        }
+        if (!Array.isArray(merged.customListTabs)) merged.customListTabs = [];
+        if (!Array.isArray(merged.candidates)) merged.candidates = [];
+
+        if (parsed.liquidation && Array.isArray(parsed.liquidation.cutoffs) && parsed.liquidation.cutoffs.length > 0) {
+          var hydratedCutoffs = parsed.liquidation.cutoffs.map(function (c, idx) {
+            return {
+              id: c && c.id ? String(c.id) : 'cutoff_' + (idx + 1),
+              label: c && typeof c.label === 'string' && c.label.trim() ? c.label : 'Cutoff #' + (idx + 1),
+              budget: c && !isNaN(Number(c.budget)) ? Math.max(0, Number(c.budget)) : 0,
+              cashAdvance: c && !isNaN(Number(c.cashAdvance)) ? Math.max(0, Number(c.cashAdvance)) : 0,
+              notes: c && typeof c.notes === 'string' ? c.notes : '',
+              expenses: Array.isArray(c && c.expenses) ? c.expenses.map(function (ex, eIdx) {
+                return {
+                  id: ex && ex.id ? String(ex.id) : 'exp_' + idx + '_' + eIdx,
+                  desc: ex && typeof ex.desc === 'string' ? ex.desc : 'Expense Item',
+                  receipt: ex && typeof ex.receipt === 'string' ? ex.receipt : '',
+                  amount: ex && !isNaN(Number(ex.amount)) ? Math.max(0, Number(ex.amount)) : 0,
+                  date: ex && typeof ex.date === 'string' ? ex.date : ''
+                };
+              }) : []
+            };
+          });
+          var activeId = parsed.liquidation.activeCutoffId;
+          var hasActive = hydratedCutoffs.some(function (hc) { return hc.id === activeId; });
+          merged.liquidation = {
+            activeCutoffId: hasActive ? activeId : hydratedCutoffs[0].id,
+            cutoffs: hydratedCutoffs
+          };
+        } else {
+          merged.liquidation = def.liquidation;
+        }
+
+        if (!merged.calendar || !merged.calendar.entriesByDate) {
+          merged.calendar = def.calendar;
+        }
+        if (!Array.isArray(merged.stickyNotes)) merged.stickyNotes = def.stickyNotes;
+        merged.heroConfig = Object.assign({}, def.heroConfig, parsed.heroConfig ? parsed.heroConfig : {});
+        return merged;
+      }
+
+      var state = hydrateStateFromSnapshot(citronStorage.loadLocalAndWindowName());
+      var toastTimer = null;
+      var draggedBranchId = null;
+      var draggedTaskInfo = null;
+
+      function saveState() {
+        state.hasCustomState = true;
+        citronStorage.saveSyncAndAsync(state);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatPeso(num) {
+        var val = Number(num) || 0;
+        return '₱' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2400);
+      }
+
+      function copyTextFallback(text, label) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(label || 'Copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy in this browser');
+        }
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      /* =====================================================================
+       * SESSION & AUTH SHELL
+       * ===================================================================== */
+      function getSessionEmail() {
+        var raw = readStorage(SESSION_KEY);
+        return raw ? String(raw).trim().toLowerCase() : '';
+      }
+
+      function setSessionEmail(email) {
+        writeStorage(SESSION_KEY, String(email).trim().toLowerCase());
+      }
+
+      function clearSessionEmail() {
+        removeStorage(SESSION_KEY);
+      }
+
+      function syncAuthShell() {
+        var email = getSessionEmail();
+        var authShell = document.getElementById('auth-shell');
+        var appShell = document.getElementById('app-shell');
+        var userPill = document.getElementById('active-user-pill');
+
+        if (email && state.approvedEmails.indexOf(email) !== -1) {
+          authShell.classList.add('hidden');
+          appShell.classList.remove('hidden');
+          if (userPill) userPill.textContent = email;
+          applyBackgroundColor(state.bgColor || '#EEF1FB');
+          renderAll();
+        } else {
+          authShell.classList.remove('hidden');
+          appShell.classList.add('hidden');
+        }
+      }
+
+      /* =====================================================================
+       * THEME, BACKGROUND PALETTE & HERO BOARD
+       * ===================================================================== */
+      function applyBackgroundColor(hex) {
+        var safeHex = hex || '#EEF1FB';
+        state.bgColor = safeHex;
+        document.body.style.backgroundColor = safeHex;
+        var customInput = document.getElementById('custom-bg-color-input');
+        if (customInput && /^#[0-9A-Fa-f]{6}$/.test(safeHex)) {
+          customInput.value = safeHex;
+        }
+      }
+
+      function getActiveCutoff() {
+        var list = state.liquidation.cutoffs;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === state.liquidation.activeCutoffId) return list[i];
+        }
+        return list[0] || null;
+      }
+
+      function getCutoffTotals(cutoff) {
+        if (!cutoff) return { budget: 0, cashAdvance: 0, totalPool: 0, spent: 0, remaining: 0, pctRemaining: 0 };
+        var budget = Math.max(0, Number(cutoff.budget) || 0);
+        var cashAdvance = Math.max(0, Number(cutoff.cashAdvance) || 0);
+        var totalPool = budget + cashAdvance;
+        var spent = (cutoff.expenses || []).reduce(function (sum, item) {
+          return sum + (Math.max(0, Number(item.amount) || 0));
+        }, 0);
+        var remaining = totalPool - spent;
+        var pctRemaining = totalPool > 0 ? Math.max(0, Math.min(100, (remaining / totalPool) * 100)) : 0;
+        return {
+          budget: budget,
+          cashAdvance: cashAdvance,
+          totalPool: totalPool,
+          spent: spent,
+          remaining: remaining,
+          pctRemaining: pctRemaining
+        };
+      }
+
+      function getTodoStats() {
+        var total = 0;
+        var done = 0;
+        state.branches.forEach(function (br) {
+          (br.tasks || []).forEach(function (t) {
+            total += 1;
+            if (t.done) done += 1;
+          });
+        });
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total: total, done: done, pct: pct };
+      }
+
+      function getProgressionStats() {
+        var total = state.candidates.length;
+        var deployed = state.candidates.filter(function (c) { return Boolean(c.deployed); }).length;
+        var pct = total > 0 ? Math.round((deployed / total) * 100) : 0;
+        return { total: total, deployed: deployed, pct: pct };
+      }
+
+      function getFontStack(fontKey) {
+        if (fontKey === 'jakarta') return "'Plus Jakarta Sans', 'Inter', sans-serif";
+        if (fontKey === 'mono') return "'JetBrains Mono', monospace";
+        if (fontKey === 'serif') return "Georgia, Cambria, 'Times New Roman', serif";
+        return "'Inter', ui-sans-serif, system-ui, sans-serif";
+      }
+
+      function hexToRgba(hex, alpha) {
+        var clean = (hex || '#121629').replace('#', '');
+        if (clean.length !== 6) clean = '121629';
+        var r = parseInt(clean.slice(0, 2), 16) || 18;
+        var g = parseInt(clean.slice(2, 4), 16) || 22;
+        var b = parseInt(clean.slice(4, 6), 16) || 41;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+      }
+
+      function renderHeroBoard() {
+        var cfg = state.heroConfig || {};
+        document.documentElement.style.setProperty('--hero-font', getFontStack(cfg.fontKey));
+
+        var bgLayer = document.getElementById('hero-bg-layer');
+        var tintLayer = document.getElementById('hero-tint-layer');
+        if (bgLayer) {
+          bgLayer.style.backgroundImage = cfg.bgImage ? 'url("' + cfg.bgImage + '")' : 'none';
+        }
+        var alpha = Math.max(0.2, Math.min(1, (Number(cfg.opacity) || 92) / 100));
+        if (tintLayer) {
+          tintLayer.style.backgroundColor = hexToRgba(cfg.tintColor || '#121629', alpha);
+        }
+
+        var kickerEl = document.getElementById('hero-kicker');
+        var titleEl = document.getElementById('hero-title');
+        var subtitleEl = document.getElementById('hero-subtitle');
+        var badgeEl = document.getElementById('hero-kpi-badge');
+        var leftLblEl = document.getElementById('hero-bar-left-label');
+        var rightLblEl = document.getElementById('hero-bar-right-label');
+        var fillEl = document.getElementById('hero-progress-fill');
+        var filtersEl = document.getElementById('hero-todo-filters');
+
+        if (filtersEl) {
+          if (state.activeView === 'todo' && state.activeTodoTabId === 'deployment_tracker') {
+            filtersEl.classList.remove('hidden');
+          } else {
+            filtersEl.classList.add('hidden');
+          }
+        }
+
+        if (state.activeView === 'todo') {
+          var activeCustomTab = null;
+          if (state.activeTodoTabId !== 'deployment_tracker') {
+            activeCustomTab = state.customListTabs.find(function (t) { return t.id === state.activeTodoTabId; }) || null;
+          }
+          if (activeCustomTab) {
+            kickerEl.textContent = 'CUSTOM LIST TAB';
+            titleEl.textContent = cfg.customTitle || activeCustomTab.name;
+            subtitleEl.textContent = 'Empty standalone list tab.';
+            badgeEl.textContent = '0 branches';
+            leftLblEl.textContent = 'List Progress';
+            rightLblEl.textContent = '0%';
+            fillEl.style.width = '0%';
+          } else {
+            var tStats = getTodoStats();
+            kickerEl.textContent = 'DEPLOYMENT TRACKER · MAIN LIST';
+            titleEl.textContent = cfg.customTitle || 'Branch Deployment & Staffing';
+            subtitleEl.textContent = 'Track branch staffing replacements, buffers, and 5-step deployment progress.';
+            badgeEl.textContent = tStats.done + '/' + tStats.total + ' done';
+            leftLblEl.textContent = 'Completion Progress';
+            rightLblEl.textContent = tStats.pct + '%';
+            fillEl.style.width = tStats.pct + '%';
+          }
+        } else if (state.activeView === 'progression') {
+          var pStats = getProgressionStats();
+          kickerEl.textContent = 'CANDIDATE PIPELINE · 5 MILESTONES';
+          titleEl.textContent = cfg.customTitle || 'Progression Tracker';
+          subtitleEl.textContent = 'Track candidate steps (Interview, Requirements, Contract Signing, Brand Orientation), Deployed date & Backed Out status.';
+          badgeEl.textContent = pStats.deployed + '/' + pStats.total + ' deployed';
+          leftLblEl.textContent = 'Deployment Progress';
+          rightLblEl.textContent = pStats.pct + '%';
+          fillEl.style.width = pStats.pct + '%';
+        } else if (state.activeView === 'liquidation') {
+          var cutoff = getActiveCutoff();
+          var lStats = getCutoffTotals(cutoff);
+          kickerEl.textContent = 'PER-CUTOFF LIQUIDATION · ' + (cutoff ? cutoff.label.toUpperCase() : 'ACTIVE');
+          titleEl.textContent = cfg.customTitle || 'Liquidation & Expense Tracker';
+          subtitleEl.textContent = 'Remaining balance bar shrinks dynamically as expenses are logged.';
+          badgeEl.textContent = formatPeso(lStats.remaining) + ' left';
+          leftLblEl.textContent = 'Remaining Balance (' + formatPeso(lStats.spent) + ' spent of ' + formatPeso(lStats.totalPool) + ')';
+          rightLblEl.textContent = Math.round(lStats.pctRemaining) + '% remaining';
+          fillEl.style.width = lStats.pctRemaining + '%';
+        } else if (state.activeView === 'calendar') {
+          var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          var mLabel = monthNames[state.calendar.month] + ' ' + state.calendar.year;
+          kickerEl.textContent = 'SCHEDULE & DEPLOYMENT CALENDAR';
+          titleEl.textContent = cfg.customTitle || mLabel;
+          subtitleEl.textContent = 'Click any date to log quick chips (Orientation, Interview, Deployment, Day Off) or events.';
+          var dateEntries = (state.calendar.entriesByDate && state.calendar.entriesByDate[state.calendar.selectedDate]) || [];
+          badgeEl.textContent = dateEntries.length + ' on ' + state.calendar.selectedDate;
+          leftLblEl.textContent = 'Selected Day Activity';
+          rightLblEl.textContent = state.calendar.selectedDate;
+          fillEl.style.width = dateEntries.length > 0 ? '100%' : '0%';
+        }
+
+        document.querySelectorAll('.todo-filter-pill').forEach(function (btn) {
+          var f = btn.getAttribute('data-todo-filter');
+          if (f === state.todoFilter) {
+            btn.className = 'todo-filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 shadow-xs transition cursor-pointer';
+          } else {
+            btn.className = 'todo-filter-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer';
+          }
+        });
+      }
+
+      /* =====================================================================
+       * VIEW SWITCHER & LIST TABS BAR
+       * ===================================================================== */
+      function setActiveView(viewName) {
+        state.activeView = viewName;
+        saveState();
+
+        var views = ['todo', 'progression', 'liquidation', 'calendar'];
+        views.forEach(function (v) {
+          var sec = document.getElementById('view-' + v);
+          if (sec) {
+            if (v === viewName) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          }
+        });
+
+        var tabsBar = document.getElementById('todo-list-tabs-bar');
+        if (tabsBar) {
+          if (viewName === 'todo') tabsBar.classList.remove('hidden');
+          else tabsBar.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.view-tab-btn').forEach(function (btn) {
+          var target = btn.getAttribute('data-view-target');
+          if (target === viewName) {
+            btn.className = 'view-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-[#5B5CE6] shadow-xs transition cursor-pointer';
+          } else {
+            btn.className = 'view-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer';
+          }
+        });
+
+        renderHeroBoard();
+        if (viewName === 'todo') renderTodoView();
+        if (viewName === 'progression') renderProgressionView();
+        if (viewName === 'liquidation') renderLiquidationView();
+        if (viewName === 'calendar') renderCalendarView();
+      }
+
+      function renderTodoListTabs() {
+        var container = document.getElementById('todo-list-tabs-list');
+        if (!container) return;
+
+        var isMainActive = state.activeTodoTabId === 'deployment_tracker';
+        var html = '<button type="button" data-todo-tab-id="deployment_tracker" class="todo-list-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+          (isMainActive ? 'bg-[#5B5CE6] text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-indigo-50 border border-slate-200') +
+          '">Deployment Tracker</button>';
+
+        state.customListTabs.forEach(function (tab) {
+          var active = state.activeTodoTabId === tab.id;
+          html += '<button type="button" data-todo-tab-id="' + escapeHtml(tab.id) + '" class="todo-list-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (active ? 'bg-[#5B5CE6] text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-indigo-50 border border-slate-200') +
+            '">' + escapeHtml(tab.name) + '</button>';
+        });
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('.todo-list-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTodoTabId = btn.getAttribute('data-todo-tab-id') || 'deployment_tracker';
+            saveState();
+            renderHeroBoard();
+            renderTodoView();
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 1: TO-DO LIST (BRANCHES, TASKS, 5-STEP CHECKLIST, DRAG & DROP)
+       * ===================================================================== */
+      function renderTodoView() {
+        renderTodoListTabs();
+
+        var bannerEl = document.getElementById('todo-active-tab-banner');
+        var headerCard = document.getElementById('todo-main-header-card');
+        var branchesContainer = document.getElementById('branches-container');
+        var emptyCustomContainer = document.getElementById('empty-custom-tab-container');
+
+        var activeCustomTab = null;
+        if (state.activeTodoTabId !== 'deployment_tracker') {
+          activeCustomTab = state.customListTabs.find(function (t) { return t.id === state.activeTodoTabId; }) || null;
+        }
+
+        if (activeCustomTab) {
+          bannerEl.classList.remove('hidden');
+          document.getElementById('custom-tab-heading').textContent = activeCustomTab.name;
+          headerCard.classList.add('hidden');
+          branchesContainer.classList.add('hidden');
+          emptyCustomContainer.classList.remove('hidden');
+          document.getElementById('empty-custom-tab-title').textContent = activeCustomTab.name;
+          return;
+        }
+
+        bannerEl.classList.add('hidden');
+        headerCard.classList.remove('hidden');
+        branchesContainer.classList.remove('hidden');
+        emptyCustomContainer.classList.add('hidden');
+
+        if (!Array.isArray(state.branches) || state.branches.length === 0) {
+          state.branches = createDefaultBranches();
+          saveState();
+        }
+
+        var html = '';
+        state.branches.forEach(function (branch, bIdx) {
+          var filteredTasks = (branch.tasks || []).filter(function (t) {
+            if (state.todoFilter === 'done') return Boolean(t.done);
+            if (state.todoFilter === 'not_done') return !t.done;
+            return true;
+          });
+
+          var branchDoneCount = (branch.tasks || []).filter(function (t) { return Boolean(t.done); }).length;
+          var branchTotalCount = (branch.tasks || []).length;
+          var codeStr = branch.code || String(bIdx + 1).padStart(2, '0');
+
+          html += '<div draggable="true" data-branch-id="' + escapeHtml(branch.id) + '" class="branch-card bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs transition">';
+          html += '  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">';
+          html += '    <div class="flex items-center gap-2.5">';
+          html += '      <span class="cursor-grab text-slate-400 hover:text-slate-600 select-none text-sm" title="Drag to reorder branch">⋮⋮</span>';
+          html += '      <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-[#5B5CE6] font-black text-xs">' + escapeHtml(codeStr) + '</span>';
+          html += '      <h3 class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight">' + escapeHtml(branch.name) + '</h3>';
+          html += '    </div>';
+          html += '    <div class="flex items-center gap-2">';
+          html += '      <span class="text-xs font-bold text-slate-500">' + branchDoneCount + '/' + branchTotalCount + ' done</span>';
+          html += '      <button type="button" data-add-task-branch="' + escapeHtml(branch.id) + '" class="add-task-trigger px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] text-xs font-bold cursor-pointer">+ Task</button>';
+          html += '      <button type="button" data-copy-branch="' + escapeHtml(branch.id) + '" class="copy-branch-trigger px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Copy</button>';
+          html += '      <button type="button" data-delete-branch="' + escapeHtml(branch.id) + '" class="delete-branch-trigger px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Remove</button>';
+          html += '    </div>';
+          html += '  </div>';
+
+          html += '  <div class="space-y-2.5">';
+          if (filteredTasks.length === 0) {
+            html += '    <p class="text-xs text-slate-400 italic py-2">No tasks match the current filter in this branch.</p>';
+          } else {
+            filteredTasks.forEach(function (task) {
+              var stepDoneCount = (task.checklist || []).filter(function (s) { return Boolean(s.done); }).length;
+              var stepTotalCount = (task.checklist || []).length || 6;
+
+              html += '<div draggable="true" data-task-branch="' + escapeHtml(branch.id) + '" data-task-id="' + escapeHtml(task.id) + '" class="task-row rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 space-y-2.5 transition">';
+              html += '  <div class="flex items-start justify-between gap-2">';
+              html += '    <div class="flex items-start gap-2.5 min-w-0">';
+              html += '      <input type="checkbox" ' + (task.done ? 'checked' : '') + ' data-toggle-task-branch="' + escapeHtml(branch.id) + '" data-toggle-task-id="' + escapeHtml(task.id) + '" class="task-done-checkbox mt-1 w-4 h-4 rounded accent-[#5B5CE6] cursor-pointer" />';
+              html += '      <div data-expand-task-branch="' + escapeHtml(branch.id) + '" data-expand-task-id="' + escapeHtml(task.id) + '" class="task-expand-trigger min-w-0 cursor-pointer">';
+              html += '        <div class="flex flex-wrap items-center gap-2">';
+              html += '          <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ' + (task.done ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + (task.done ? 'DONE' : 'NOT DONE') + '</span>';
+              html += '          <span class="text-xs sm:text-sm font-extrabold text-slate-900 ' + (task.done ? 'line-through opacity-60' : '') + '">' + escapeHtml(task.title) + '</span>';
+              html += '        </div>';
+              if (task.statusText) {
+                html += '        <p class="text-xs text-slate-600 mt-1 leading-relaxed">' + escapeHtml(task.statusText) + '</p>';
+              }
+              html += '      </div>';
+              html += '    </div>';
+              html += '    <div class="flex items-center gap-1.5 shrink-0">';
+              html += '      <button type="button" data-expand-task-branch="' + escapeHtml(branch.id) + '" data-expand-task-id="' + escapeHtml(task.id) + '" class="task-expand-trigger px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">' + stepDoneCount + '/' + stepTotalCount + ' checklist</button>';
+              html += '      <button type="button" data-edit-task-branch="' + escapeHtml(branch.id) + '" data-edit-task-id="' + escapeHtml(task.id) + '" class="edit-task-trigger px-2 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-[#5B5CE6] cursor-pointer">Edit</button>';
+              html += '      <button type="button" data-copy-task-branch="' + escapeHtml(branch.id) + '" data-copy-task-id="' + escapeHtml(task.id) + '" class="copy-task-trigger px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600 cursor-pointer">Copy</button>';
+              html += '      <button type="button" data-delete-task-branch="' + escapeHtml(branch.id) + '" data-delete-task-id="' + escapeHtml(task.id) + '" class="delete-task-trigger px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-[11px] font-bold text-rose-600 cursor-pointer">✕</button>';
+              html += '    </div>';
+              html += '  </div>';
+
+              if (task.expanded) {
+                html += '  <div class="pt-2.5 mt-2 border-t border-slate-200/80 space-y-3 bg-white rounded-xl p-3">';
+                html += '    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">5-Step Checklist</p>';
+                html += '    <div class="space-y-1.5">';
+                (task.checklist || []).forEach(function (step) {
+                  var isBackedOut = step.label === 'BACKED OUT';
+                  var isDisabled = Boolean(step.disabled);
+                  html += '<label class="flex items-center gap-2 text-xs ' + (isDisabled ? 'opacity-50 line-through cursor-not-allowed' : 'cursor-pointer text-slate-700') + '">';
+                  html += '  <input type="checkbox" ' + (step.done ? 'checked' : '') + ' ' + (isDisabled ? 'disabled' : '') +
+                    ' data-step-branch="' + escapeHtml(branch.id) + '" data-step-task="' + escapeHtml(task.id) + '" data-step-id="' + escapeHtml(step.id) + '" data-backed-out="' + (isBackedOut ? '1' : '0') + '" class="checklist-step-checkbox w-3.5 h-3.5 rounded accent-[#5B5CE6]" />';
+                  html += '  <span class="' + (step.done ? 'line-through text-slate-400' : 'font-semibold') + '">' + escapeHtml(step.label) + '</span>';
+                  html += '</label>';
+                });
+                html += '    </div>';
+
+                html += '    <div>';
+                html += '      <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Task Note</label>';
+                html += '      <textarea rows="2" data-note-branch="' + escapeHtml(branch.id) + '" data-note-task="' + escapeHtml(task.id) + '" placeholder="Add deployment notes or applicant details..." class="task-note-textarea w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs">' + escapeHtml(task.note || '') + '</textarea>';
+                html += '    </div>';
+                html += '  </div>';
+              }
+
+              html += '</div>';
+            });
+          }
+          html += '  </div>';
+          html += '</div>';
+        });
+
+        branchesContainer.innerHTML = html;
+        bindTodoEvents();
+      }
+
+      function bindTodoEvents() {
+        document.querySelectorAll('.task-done-checkbox').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var bId = cb.getAttribute('data-toggle-task-branch');
+            var tId = cb.getAttribute('data-toggle-task-id');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            var tk = (br.tasks || []).find(function (t) { return t.id === tId; });
+            if (!tk) return;
+            tk.done = cb.checked;
+            saveState();
+            renderHeroBoard();
+            renderTodoView();
+          });
+        });
+
+        document.querySelectorAll('.task-expand-trigger').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var bId = el.getAttribute('data-expand-task-branch');
+            var tId = el.getAttribute('data-expand-task-id');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            var tk = (br.tasks || []).find(function (t) { return t.id === tId; });
+            if (!tk) return;
+            tk.expanded = !tk.expanded;
+            saveState();
+            renderTodoView();
+          });
+        });
+
+        document.querySelectorAll('.checklist-step-checkbox').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var bId = cb.getAttribute('data-step-branch');
+            var tId = cb.getAttribute('data-step-task');
+            var sId = cb.getAttribute('data-step-id');
+            var isBackedOut = cb.getAttribute('data-backed-out') === '1';
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            var tk = (br.tasks || []).find(function (t) { return t.id === tId; });
+            if (!tk) return;
+            var st = (tk.checklist || []).find(function (s) { return s.id === sId; });
+            if (!st) return;
+
+            if (isBackedOut) {
+              st.done = cb.checked;
+              st.disabled = false;
+              tk.checklist.forEach(function (other) {
+                if (other.id !== st.id) {
+                  other.disabled = cb.checked;
+                }
+              });
+            } else {
+              if (st.disabled) return;
+              st.done = cb.checked;
+            }
+            saveState();
+            renderTodoView();
+          });
+        });
+
+        document.querySelectorAll('.task-note-textarea').forEach(function (ta) {
+          ta.addEventListener('input', function () {
+            var bId = ta.getAttribute('data-note-branch');
+            var tId = ta.getAttribute('data-note-task');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            var tk = (br.tasks || []).find(function (t) { return t.id === tId; });
+            if (!tk) return;
+            tk.note = ta.value;
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('.add-task-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var bId = btn.getAttribute('data-add-task-branch');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            document.getElementById('add-task-branch-id').value = bId;
+            document.getElementById('add-task-modal-title').textContent = 'Add Task · ' + (br ? br.name : '');
+            document.getElementById('new-task-title-input').value = '';
+            document.getElementById('new-task-status-input').value = '';
+            openModal('add-task-modal');
+          });
+        });
+
+        document.querySelectorAll('.copy-branch-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var bId = btn.getAttribute('data-copy-branch');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            var lines = [br.name];
+            (br.tasks || []).forEach(function (t) {
+              lines.push('- [' + (t.done ? 'DONE' : 'NOT DONE') + '] ' + t.title + (t.statusText ? ' (' + t.statusText + ')' : ''));
+            });
+            copyTextFallback(lines.join('\n'), 'Copied ' + br.name);
+          });
+        });
+
+        document.querySelectorAll('.delete-branch-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var bId = btn.getAttribute('data-delete-branch');
+            state.branches = state.branches.filter(function (b) { return b.id !== bId; });
+            saveState();
+            renderHeroBoard();
+            renderTodoView();
+            showToast('Branch removed');
+          });
+        });
+
+        document.querySelectorAll('.copy-task-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var bId = btn.getAttribute('data-copy-task-branch');
+            var tId = btn.getAttribute('data-copy-task-id');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            var tk = br ? (br.tasks || []).find(function (t) { return t.id === tId; }) : null;
+            if (!tk) return;
+            copyTextFallback(tk.title + (tk.statusText ? '\n' + tk.statusText : ''), 'Copied task');
+          });
+        });
+
+        document.querySelectorAll('.edit-task-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var bId = btn.getAttribute('data-edit-task-branch');
+            var tId = btn.getAttribute('data-edit-task-id');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            var tk = br ? (br.tasks || []).find(function (t) { return t.id === tId; }) : null;
+            if (!tk) return;
+            document.getElementById('edit-task-branch-id').value = bId;
+            document.getElementById('edit-task-id').value = tId;
+            document.getElementById('edit-task-title-input').value = tk.title || '';
+            document.getElementById('edit-task-status-input').value = tk.statusText || '';
+            document.getElementById('edit-task-note-input').value = tk.note || '';
+            openModal('edit-task-modal');
+          });
+        });
+
+        document.querySelectorAll('.delete-task-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var bId = btn.getAttribute('data-delete-task-branch');
+            var tId = btn.getAttribute('data-delete-task-id');
+            var br = state.branches.find(function (b) { return b.id === bId; });
+            if (!br) return;
+            br.tasks = (br.tasks || []).filter(function (t) { return t.id !== tId; });
+            saveState();
+            renderHeroBoard();
+            renderTodoView();
+            showToast('Task removed');
+          });
+        });
+
+        // Drag and drop for branches & tasks
+        document.querySelectorAll('.branch-card').forEach(function (card) {
+          card.addEventListener('dragstart', function (e) {
+            if (e.target.closest('.task-row')) return;
+            draggedBranchId = card.getAttribute('data-branch-id');
+            draggedTaskInfo = null;
+          });
+          card.addEventListener('dragover', function (e) {
+            e.preventDefault();
+          });
+          card.addEventListener('drop', function (e) {
+            e.preventDefault();
+            var targetBranchId = card.getAttribute('data-branch-id');
+            if (draggedTaskInfo) {
+              var srcBr = state.branches.find(function (b) { return b.id === draggedTaskInfo.branchId; });
+              var dstBr = state.branches.find(function (b) { return b.id === targetBranchId; });
+              if (!srcBr || !dstBr) return;
+              var tIdx = (srcBr.tasks || []).findIndex(function (t) { return t.id === draggedTaskInfo.taskId; });
+              if (tIdx === -1) return;
+              var movedTask = srcBr.tasks.splice(tIdx, 1)[0];
+              dstBr.tasks = dstBr.tasks || [];
+              dstBr.tasks.push(movedTask);
+              draggedTaskInfo = null;
+              saveState();
+              renderTodoView();
+              return;
+            }
+            if (draggedBranchId && draggedBranchId !== targetBranchId) {
+              var fromIdx = state.branches.findIndex(function (b) { return b.id === draggedBranchId; });
+              var toIdx = state.branches.findIndex(function (b) { return b.id === targetBranchId; });
+              if (fromIdx !== -1 && toIdx !== -1) {
+                var movedBr = state.branches.splice(fromIdx, 1)[0];
+                state.branches.splice(toIdx, 0, movedBr);
+                state.branches.forEach(function (b, idx) {
+                  b.code = String(idx + 1).padStart(2, '0');
+                });
+                draggedBranchId = null;
+                saveState();
+                renderTodoView();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll('.task-row').forEach(function (row) {
+          row.addEventListener('dragstart', function (e) {
+            e.stopPropagation();
+            draggedBranchId = null;
+            draggedTaskInfo = {
+              branchId: row.getAttribute('data-task-branch'),
+              taskId: row.getAttribute('data-task-id')
+            };
+          });
+          row.addEventListener('dragover', function (e) {
+            e.preventDefault();
+          });
+          row.addEventListener('drop', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!draggedTaskInfo) return;
+            var dstBranchId = row.getAttribute('data-task-branch');
+            var dstTaskId = row.getAttribute('data-task-id');
+            if (draggedTaskInfo.branchId === dstBranchId && draggedTaskInfo.taskId === dstTaskId) return;
+            var srcBr = state.branches.find(function (b) { return b.id === draggedTaskInfo.branchId; });
+            var dstBr = state.branches.find(function (b) { return b.id === dstBranchId; });
+            if (!srcBr || !dstBr) return;
+            var sIdx = (srcBr.tasks || []).findIndex(function (t) { return t.id === draggedTaskInfo.taskId; });
+            if (sIdx === -1) return;
+            var movedTask = srcBr.tasks.splice(sIdx, 1)[0];
+            var dIdx = (dstBr.tasks || []).findIndex(function (t) { return t.id === dstTaskId; });
+            dstBr.tasks = dstBr.tasks || [];
+            if (dIdx === -1) dstBr.tasks.push(movedTask);
+            else dstBr.tasks.splice(dIdx, 0, movedTask);
+            draggedTaskInfo = null;
+            saveState();
+            renderTodoView();
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 2: PROGRESSION TRACKER (4 STEPS + DEPLOYED WITH DATE + BACKED OUT)
+       * ===================================================================== */
+      function getTodayLocalDateStr() {
+        var now = new Date();
+        return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      }
+
+      function normalizeCandidateSteps(cand) {
+        var raw = Array.isArray(cand.steps) ? cand.steps : [];
+        return CANDIDATE_PROGRESSION_STEPS.map(function (_, idx) {
+          return Boolean(raw[idx]);
+        });
+      }
+
+      function renderProgressionView() {
+        var container = document.getElementById('progression-candidates-container');
+        if (!container) return;
+
+        if (!state.candidates.length) {
+          container.innerHTML = '<div class="bg-white border border-slate-200/80 rounded-2xl p-8 text-center text-sm text-slate-500">No candidates in the progression list yet. Add one above.</div>';
+          return;
+        }
+
+        var html = '';
+        state.candidates.forEach(function (cand) {
+          var steps = normalizeCandidateSteps(cand);
+          var isBackedOut = Boolean(cand.backedOut);
+          var isDeployed = Boolean(cand.deployed);
+          var doneCount = steps.filter(Boolean).length;
+          var deployedDateVal = cand.deployedDate || '';
+
+          html += '<div class="bg-white border ' + (isBackedOut ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80') + ' rounded-2xl p-4 sm:p-5 space-y-3.5 transition">';
+          html += '  <div class="flex flex-wrap items-start justify-between gap-2">';
+          html += '    <div>';
+          html += '      <div class="flex flex-wrap items-center gap-2">';
+          html += '        <h3 class="font-black text-base sm:text-lg text-slate-900 ' + (isBackedOut ? 'line-through text-slate-400' : '') + '">' + escapeHtml(cand.name) + '</h3>';
+          if (isBackedOut) {
+            html += '      <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-black uppercase">BACKED OUT</span>';
+          } else if (isDeployed && deployedDateVal) {
+            html += '      <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">DEPLOYED · ' + escapeHtml(deployedDateVal) + '</span>';
+          }
+          html += '      </div>';
+          html += '      <p class="text-xs text-slate-500 mt-0.5">Target Branch: <span class="font-bold text-slate-700">' + escapeHtml(cand.branch) + '</span> · ' + doneCount + '/4 steps' + (isDeployed ? ' + Deployed' : '') + '</p>';
+          html += '    </div>';
+          html += '    <div class="flex items-center gap-1.5">';
+          html += '      <button type="button" data-cand-edit="' + escapeHtml(cand.id) + '" class="cand-edit-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-[#5B5CE6] text-xs font-bold cursor-pointer">Edit</button>';
+          html += '      <button type="button" data-cand-remove="' + escapeHtml(cand.id) + '" class="cand-remove-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Remove</button>';
+          html += '    </div>';
+          html += '  </div>';
+
+          // Steps 1 to 4
+          html += '  <div class="space-y-2 pt-2 border-t border-slate-100">';
+          CANDIDATE_PROGRESSION_STEPS.forEach(function (label, idx) {
+            var checked = Boolean(steps[idx]);
+            var struck = isBackedOut || checked;
+            html += '  <label class="flex items-center gap-2.5 text-xs sm:text-sm py-1.5 px-2.5 rounded-xl ' + (isBackedOut ? 'opacity-50 cursor-not-allowed bg-slate-50' : 'hover:bg-slate-50 cursor-pointer') + '">';
+            html += '    <input type="checkbox" ' + (checked ? 'checked' : '') + ' ' + (isBackedOut ? 'disabled' : '') + ' data-cand-id="' + escapeHtml(cand.id) + '" data-step-idx="' + idx + '" class="cand-step-cb w-4 h-4 rounded accent-[#5B5CE6]" />';
+            html += '    <span class="font-bold ' + (struck ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(label) + '</span>';
+            html += '  </label>';
+          });
+          html += '  </div>';
+
+          // Step 5: Automatic DEPLOYED button with date + BACKED OUT toggle
+          html += '  <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100">';
+          html += '    <div class="flex flex-wrap items-center gap-2 ' + (isBackedOut ? 'opacity-50' : '') + '">';
+          html += '      <button type="button" ' + (isBackedOut ? 'disabled' : '') + ' data-cand-deploy-btn="' + escapeHtml(cand.id) + '" class="cand-deploy-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition ' +
+            (isBackedOut ? 'bg-slate-200 text-slate-500 line-through cursor-not-allowed' : (isDeployed ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer' : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer')) +
+            '">';
+          html += '        <span>' + (isDeployed ? '✓ 5. DEPLOYED' : '5. DEPLOYED') + '</span>';
+          if (isDeployed && deployedDateVal) {
+            html += '      <span class="px-2 py-0.5 rounded-lg bg-black/20 text-[11px] font-bold">' + escapeHtml(deployedDateVal) + '</span>';
+          } else {
+            html += '      <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[11px] font-semibold">Auto Date</span>';
+          }
+          html += '      </button>';
+          html += '    </div>';
+
+          html += '    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border ' + (isBackedOut ? 'bg-rose-100 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-rose-50') + ' text-xs font-black cursor-pointer transition">';
+          html += '      <input type="checkbox" ' + (isBackedOut ? 'checked' : '') + ' data-cand-backed-out="' + escapeHtml(cand.id) + '" class="cand-backed-out-cb w-4 h-4 rounded accent-rose-600 cursor-pointer" />';
+          html += '      <span>BACKED OUT</span>';
+          html += '    </label>';
+          html += '  </div>';
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('.cand-step-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var cId = cb.getAttribute('data-cand-id');
+            var sIdx = Number(cb.getAttribute('data-step-idx'));
+            var cand = state.candidates.find(function (c) { return c.id === cId; });
+            if (!cand || cand.backedOut) return;
+            cand.steps = normalizeCandidateSteps(cand);
+            cand.steps[sIdx] = cb.checked;
+            saveState();
+            renderHeroBoard();
+            renderProgressionView();
+          });
+        });
+
+        container.querySelectorAll('.cand-deploy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cId = btn.getAttribute('data-cand-deploy-btn');
+            var cand = state.candidates.find(function (c) { return c.id === cId; });
+            if (!cand || cand.backedOut) return;
+            cand.deployed = !cand.deployed;
+            if (cand.deployed) {
+              cand.deployedDate = getTodayLocalDateStr();
+            } else {
+              cand.deployedDate = '';
+            }
+            saveState();
+            renderHeroBoard();
+            renderProgressionView();
+            showToast(cand.deployed ? 'Marked Deployed (' + cand.deployedDate + ')' : 'Deployment status unchecked');
+          });
+        });
+
+        container.querySelectorAll('.cand-edit-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cId = btn.getAttribute('data-cand-edit');
+            var cand = state.candidates.find(function (c) { return c.id === cId; });
+            if (!cand) return;
+            document.getElementById('edit-candidate-id').value = cand.id;
+            document.getElementById('edit-candidate-name-input').value = cand.name || '';
+            document.getElementById('edit-candidate-branch-input').value = cand.branch || '';
+            document.getElementById('edit-candidate-date-input').value = cand.deployedDate || '';
+            openModal('edit-candidate-modal');
+          });
+        });
+
+        container.querySelectorAll('.cand-backed-out-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var cId = cb.getAttribute('data-cand-backed-out');
+            var cand = state.candidates.find(function (c) { return c.id === cId; });
+            if (!cand) return;
+            cand.backedOut = cb.checked;
+            if (cand.backedOut) {
+              cand.deployed = false;
+              cand.deployedDate = '';
+            }
+            saveState();
+            renderHeroBoard();
+            renderProgressionView();
+            showToast(cand.backedOut ? 'Marked as Backed Out' : 'Restored candidate progression');
+          });
+        });
+
+        container.querySelectorAll('.cand-remove-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cId = btn.getAttribute('data-cand-remove');
+            state.candidates = state.candidates.filter(function (c) { return c.id !== cId; });
+            saveState();
+            renderHeroBoard();
+            renderProgressionView();
+            showToast('Candidate removed');
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 3: LIQUIDATION TRACKER
+       * ===================================================================== */
+      function renderLiquidationView() {
+        var pillsEl = document.getElementById('cutoff-pills-container');
+        var cutoff = getActiveCutoff();
+        if (!cutoff) return;
+
+        var pillsHtml = '';
+        state.liquidation.cutoffs.forEach(function (c) {
+          var active = c.id === cutoff.id;
+          pillsHtml += '<button type="button" data-cutoff-id="' + escapeHtml(c.id) + '" class="cutoff-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (active ? 'bg-[#5B5CE6] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') +
+            '">' + escapeHtml(c.label) + '</button>';
+        });
+        pillsEl.innerHTML = pillsHtml;
+
+        pillsEl.querySelectorAll('.cutoff-pill-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.liquidation.activeCutoffId = btn.getAttribute('data-cutoff-id');
+            saveState();
+            renderHeroBoard();
+            renderLiquidationView();
+          });
+        });
+
+        document.getElementById('cutoff-label-input').value = cutoff.label || '';
+        document.getElementById('cutoff-budget-input').value = cutoff.budget != null ? cutoff.budget : 0;
+        document.getElementById('cutoff-advance-input').value = cutoff.cashAdvance != null ? cutoff.cashAdvance : 0;
+        document.getElementById('cutoff-notes-input').value = cutoff.notes || '';
+
+        var expContainer = document.getElementById('expenses-list-container');
+        var expenses = cutoff.expenses || [];
+        if (!expenses.length) {
+          expContainer.innerHTML = '<div class="bg-white border border-slate-200/80 rounded-2xl p-6 text-center text-xs text-slate-400">No expenses logged for this cutoff yet.</div>';
+          return;
+        }
+
+        var expHtml = '';
+        expenses.forEach(function (ex) {
+          expHtml += '<div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">';
+          expHtml += '  <div class="min-w-0">';
+          expHtml += '    <p class="text-sm font-extrabold text-slate-900 truncate">' + escapeHtml(ex.desc) + '</p>';
+          expHtml += '    <p class="text-[11px] text-slate-500">' + escapeHtml(ex.date || '') + (ex.receipt ? ' · OR #' + escapeHtml(ex.receipt) : '') + '</p>';
+          expHtml += '  </div>';
+          expHtml += '  <div class="flex items-center gap-2.5 shrink-0">';
+          expHtml += '    <span class="text-sm font-black text-rose-600">-' + formatPeso(ex.amount) + '</span>';
+          expHtml += '    <button type="button" data-del-expense="' + escapeHtml(ex.id) + '" class="del-expense-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Delete</button>';
+          expHtml += '  </div>';
+          expHtml += '</div>';
+        });
+        expContainer.innerHTML = expHtml;
+
+        expContainer.querySelectorAll('.del-expense-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var eId = btn.getAttribute('data-del-expense');
+            cutoff.expenses = (cutoff.expenses || []).filter(function (item) { return item.id !== eId; });
+            saveState();
+            renderHeroBoard();
+            renderLiquidationView();
+            showToast('Expense removed');
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 4: CALENDAR
+       * ===================================================================== */
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function formatDateKey(year, month, day) {
+        return year + '-' + pad2(month + 1) + '-' + pad2(day);
+      }
+
+      function renderCalendarView() {
+        var cal = state.calendar;
+        var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('calendar-month-heading').textContent = monthNames[cal.month] + ' ' + cal.year;
+        document.getElementById('calendar-selected-date-label').textContent = cal.selectedDate;
+
+        var firstDay = new Date(cal.year, cal.month, 1).getDay();
+        var daysInMonth = new Date(cal.year, cal.month + 1, 0).getDate();
+        var gridEl = document.getElementById('calendar-days-grid');
+
+        var daysHtml = '';
+        for (var b = 0; b < firstDay; b++) {
+          daysHtml += '<div class="h-16 sm:h-20 rounded-xl bg-slate-50/60"></div>';
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          var key = formatDateKey(cal.year, cal.month, d);
+          var entries = (cal.entriesByDate && cal.entriesByDate[key]) || [];
+          var isSelected = key === cal.selectedDate;
+
+          daysHtml += '<button type="button" data-cal-date="' + key + '" class="cal-day-btn h-16 sm:h-20 rounded-xl p-1.5 text-left flex flex-col justify-between border transition cursor-pointer ' +
+            (isSelected ? 'border-[#5B5CE6] bg-indigo-50/70 ring-2 ring-[#5B5CE6]/30' : 'border-slate-200/80 bg-white hover:bg-slate-50') +
+            '">';
+          daysHtml += '  <span class="text-xs font-extrabold ' + (isSelected ? 'text-[#5B5CE6]' : 'text-slate-800') + '">' + d + '</span>';
+          daysHtml += '  <div class="flex flex-wrap gap-1">';
+          entries.slice(0, 4).forEach(function (ent) {
+            daysHtml += '<span class="w-2.5 h-2.5 rounded-full inline-block border border-black/10" style="background-color:' + escapeHtml(ent.color || '#5B5CE6') + ';" title="' + escapeHtml(ent.label) + '"></span>';
+          });
+          if (entries.length > 4) {
+            daysHtml += '<span class="text-[10px] font-bold text-slate-500">+' + (entries.length - 4) + '</span>';
+          }
+          daysHtml += '  </div>';
+          daysHtml += '</button>';
+        }
+        gridEl.innerHTML = daysHtml;
+
+        gridEl.querySelectorAll('.cal-day-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.calendar.selectedDate = btn.getAttribute('data-cal-date');
+            saveState();
+            renderHeroBoard();
+            renderCalendarView();
+          });
+        });
+
+        var quickChipsEl = document.getElementById('calendar-quick-chips');
+        quickChipsEl.innerHTML = CALENDAR_QUICK_CHIPS.map(function (chip) {
+          return '<button type="button" data-chip-label="' + escapeHtml(chip.label) + '" data-chip-color="' + escapeHtml(chip.color) + '" class="cal-quick-chip-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">' +
+            '<span class="w-2.5 h-2.5 rounded-full border border-black/10" style="background-color:' + escapeHtml(chip.color) + ';"></span>' +
+            '<span>' + escapeHtml(chip.label) + '</span>' +
+            '</button>';
+        }).join('');
+
+        quickChipsEl.querySelectorAll('.cal-quick-chip-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            addCalendarEntry(btn.getAttribute('data-chip-label'), btn.getAttribute('data-chip-color'));
+          });
+        });
+
+        var presetsEl = document.getElementById('calendar-event-presets');
+        presetsEl.innerHTML = CALENDAR_EVENT_PRESETS.map(function (preset) {
+          return '<button type="button" data-preset-label="' + escapeHtml(preset) + '" class="cal-preset-btn px-2.5 py-1 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">' +
+            '+ ' + escapeHtml(preset) +
+            '</button>';
+        }).join('');
+
+        presetsEl.querySelectorAll('.cal-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            addCalendarEntry(btn.getAttribute('data-preset-label'), '#5B5CE6');
+          });
+        });
+
+        var dateItemsEl = document.getElementById('calendar-date-items');
+        var selectedEntries = (cal.entriesByDate && cal.entriesByDate[cal.selectedDate]) || [];
+        if (!selectedEntries.length) {
+          dateItemsEl.innerHTML = '<p class="text-xs text-slate-400 italic">No chips or events logged for ' + escapeHtml(cal.selectedDate) + '.</p>';
+        } else {
+          dateItemsEl.innerHTML = selectedEntries.map(function (ent) {
+            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+              '<span class="w-3 h-3 rounded-full shrink-0 border border-black/10" style="background-color:' + escapeHtml(ent.color || '#5B5CE6') + ';"></span>' +
+              '<span class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(ent.label) + '</span>' +
+              '</div>' +
+              '<button type="button" data-del-cal-entry="' + escapeHtml(ent.id) + '" class="del-cal-entry-btn text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer">✕</button>' +
+              '</div>';
+          }).join('');
+
+          dateItemsEl.querySelectorAll('.del-cal-entry-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var entryId = btn.getAttribute('data-del-cal-entry');
+              var list = state.calendar.entriesByDate[state.calendar.selectedDate] || [];
+              state.calendar.entriesByDate[state.calendar.selectedDate] = list.filter(function (x) { return x.id !== entryId; });
+              saveState();
+              renderHeroBoard();
+              renderCalendarView();
+            });
+          });
+        }
+      }
+
+      function addCalendarEntry(label, color) {
+        if (!label || !String(label).trim()) return;
+        var key = state.calendar.selectedDate;
+        if (!state.calendar.entriesByDate[key]) state.calendar.entriesByDate[key] = [];
+        state.calendar.entriesByDate[key].push({
+          id: 'cal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          label: String(label).trim(),
+          color: color || '#5B5CE6'
+        });
+        saveState();
+        renderHeroBoard();
+        renderCalendarView();
+        showToast('Added ' + String(label).trim());
+      }
+
+      /* =====================================================================
+       * STICKY NOTE BOARD (CORKBOARD) & BACKGROUND PALETTE
+       * ===================================================================== */
+      function renderStickyNotesBoard() {
+        var boards = ['Main', 'Work', 'Family', 'Trash'];
+        var activeBoard = state.activeStickyBoard || 'Main';
+        var tabsEl = document.getElementById('sticky-board-tabs');
+
+        tabsEl.innerHTML = boards.map(function (b) {
+          var count = state.stickyNotes.filter(function (n) { return n.board === b; }).length;
+          var isAct = b === activeBoard;
+          return '<button type="button" data-sticky-board="' + b + '" class="sticky-board-tab px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (isAct ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') +
+            '">' + b + ' (' + count + ')</button>';
+        }).join('');
+
+        tabsEl.querySelectorAll('.sticky-board-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeStickyBoard = btn.getAttribute('data-sticky-board');
+            saveState();
+            renderStickyNotesBoard();
+          });
+        });
+
+        var gridEl = document.getElementById('corkboard-notes-grid');
+        var notes = state.stickyNotes.filter(function (n) { return n.board === activeBoard; });
+        if (!notes.length) {
+          gridEl.innerHTML = '<div class="col-span-full flex items-center justify-center py-10 text-xs font-bold text-amber-950/80 bg-white/25 rounded-2xl">No notes in ' + escapeHtml(activeBoard) + '.</div>';
+          return;
+        }
+
+        var colorMap = {
+          amber: 'sticky-amber',
+          sky: 'sticky-sky',
+          rose: 'sticky-rose',
+          lime: 'sticky-lime',
+          violet: 'sticky-violet'
+        };
+
+        gridEl.innerHTML = notes.map(function (note) {
+          var cls = colorMap[note.color] || 'sticky-amber';
+          return '<div class="' + cls + ' rounded-2xl p-4 shadow-md flex flex-col justify-between gap-3">' +
+            '<div class="space-y-1">' +
+            '<div class="flex items-start justify-between gap-2">' +
+            '<h4 class="font-extrabold text-sm">' + escapeHtml(note.title || 'Untitled Note') + '</h4>' +
+            '<span class="w-2.5 h-2.5 rounded-full bg-rose-600/80 shrink-0 mt-1"></span>' +
+            '</div>' +
+            '<p class="text-xs leading-relaxed whitespace-pre-wrap">' + escapeHtml(note.body) + '</p>' +
+            '</div>' +
+            '<div class="flex items-center justify-end gap-1.5 pt-2 border-t border-black/10">' +
+            (activeBoard !== 'Trash'
+              ? '<button type="button" data-trash-note="' + escapeHtml(note.id) + '" class="trash-note-btn px-2.5 py-1 rounded-lg bg-black/10 hover:bg-black/15 text-[11px] font-bold cursor-pointer">Trash</button>'
+              : '<button type="button" data-restore-note="' + escapeHtml(note.id) + '" class="restore-note-btn px-2.5 py-1 rounded-lg bg-black/10 hover:bg-black/15 text-[11px] font-bold cursor-pointer">Restore</button>' +
+                '<button type="button" data-delete-note-perm="' + escapeHtml(note.id) + '" class="delete-note-perm-btn px-2.5 py-1 rounded-lg bg-rose-700 text-white text-[11px] font-bold cursor-pointer">Delete</button>') +
+            '</div>' +
+            '</div>';
+        }).join('');
+
+        gridEl.querySelectorAll('.trash-note-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-trash-note');
+            var n = state.stickyNotes.find(function (x) { return x.id === id; });
+            if (n) n.board = 'Trash';
+            saveState();
+            renderStickyNotesBoard();
+          });
+        });
+
+        gridEl.querySelectorAll('.restore-note-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-restore-note');
+            var n = state.stickyNotes.find(function (x) { return x.id === id; });
+            if (n) n.board = 'Main';
+            saveState();
+            renderStickyNotesBoard();
+          });
+        });
+
+        gridEl.querySelectorAll('.delete-note-perm-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-delete-note-perm');
+            state.stickyNotes = state.stickyNotes.filter(function (x) { return x.id !== id; });
+            saveState();
+            renderStickyNotesBoard();
+          });
+        });
+      }
+
+      function renderPaletteSwatches() {
+        var grid = document.getElementById('bg-swatches-grid');
+        if (!grid) return;
+        grid.innerHTML = BG_PRESETS.map(function (p) {
+          return '<button type="button" data-bg-hex="' + p.hex + '" class="bg-swatch-btn p-2.5 rounded-2xl border border-slate-200 hover:border-[#5B5CE6] text-left space-y-1.5 cursor-pointer">' +
+            '<span class="block w-full h-7 rounded-xl border border-black/10" style="background-color:' + p.hex + ';"></span>' +
+            '<span class="block text-[11px] font-bold text-slate-700 truncate">' + escapeHtml(p.name) + '</span>' +
+            '</button>';
+        }).join('');
+
+        grid.querySelectorAll('.bg-swatch-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyBackgroundColor(btn.getAttribute('data-bg-hex'));
+            saveState();
+            showToast('Updated background color');
+          });
+        });
+      }
+
+      function renderAll() {
+        setActiveView(state.activeView || 'todo');
+      }
+
+      /* =====================================================================
+       * BACKUP / EXPORT / IMPORT & EVENT WIRING
+       * ===================================================================== */
+      function persistLiquidationSnapshot() {
+        var cutoff = getActiveCutoff();
+        if (cutoff) {
+          var lblEl = document.getElementById('cutoff-label-input');
+          var budEl = document.getElementById('cutoff-budget-input');
+          var advEl = document.getElementById('cutoff-advance-input');
+          var noteEl = document.getElementById('cutoff-notes-input');
+          if (lblEl && lblEl.value.trim()) cutoff.label = lblEl.value.trim();
+          if (budEl) cutoff.budget = Math.max(0, Number(budEl.value) || 0);
+          if (advEl) cutoff.cashAdvance = Math.max(0, Number(advEl.value) || 0);
+          if (noteEl) cutoff.notes = noteEl.value;
+        }
+        saveState();
+      }
+
+      function exportWorkspaceJson() {
+        persistLiquidationSnapshot();
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'citron-recruitment-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup');
+        } catch (err) {
+          showToast('Export failed in this browser');
+        }
+      }
+
+      function importWorkspaceJsonFile(file, inputEl) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var imported = JSON.parse(String(ev.target.result || '{}'));
+            imported.updatedAt = Date.now();
+            state = hydrateStateFromSnapshot(imported);
+            saveState();
+            closeModal('workspace-menu-modal');
+            applyBackgroundColor(state.bgColor || '#EEF1FB');
+            renderAll();
+            showToast('Imported workspace backup');
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        if (inputEl) inputEl.value = '';
+      }
+
+      // Login form & quick-fill buttons
+      document.querySelectorAll('.quick-email-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('login-email-input').value = btn.getAttribute('data-quick-email') || '';
+        });
+      });
+
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = String(document.getElementById('login-email-input').value || '').trim().toLowerCase();
+        var errEl = document.getElementById('login-error-msg');
+        if (state.approvedEmails.indexOf(email) === -1) {
+          errEl.textContent = 'Access denied. Use rogenesis30@gmail.com or ky.psmpc@gmail.com.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        setSessionEmail(email);
+        syncAuthShell();
+      });
+
+      document.getElementById('sign-out-btn').addEventListener('click', function () {
+        clearSessionEmail();
+        syncAuthShell();
+      });
+
+      // Top view tabs
+      document.querySelectorAll('.view-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setActiveView(btn.getAttribute('data-view-target') || 'todo');
+        });
+      });
+
+      // Hero filter pills
+      document.querySelectorAll('.todo-filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.todoFilter = btn.getAttribute('data-todo-filter') || 'all';
+          saveState();
+          renderHeroBoard();
+          renderTodoView();
+        });
+      });
+
+      // Copy summary
+      document.getElementById('copy-summary-btn').addEventListener('click', function () {
+        if (state.activeView === 'liquidation') {
+          var c = getActiveCutoff();
+          var t = getCutoffTotals(c);
+          copyTextFallback(
+            'Liquidation (' + (c ? c.label : '') + ') — Budget: ' + formatPeso(t.budget) +
+            ', Cash Advance: ' + formatPeso(t.cashAdvance) +
+            ', Spent: ' + formatPeso(t.spent) +
+            ', Remaining: ' + formatPeso(t.remaining),
+            'Copied liquidation summary'
+          );
+          return;
+        }
+        var lines = ['Branch Deployment & Staffing Summary'];
+        state.branches.forEach(function (br) {
+          lines.push('\n' + br.name);
+          (br.tasks || []).forEach(function (tk) {
+            lines.push('  [' + (tk.done ? 'DONE' : 'NOT DONE') + '] ' + tk.title);
+          });
+        });
+        copyTextFallback(lines.join('\n'), 'Copied deployment summary');
+      });
+
+      // New List modal & custom tab removal
+      document.getElementById('open-new-list-modal-btn').addEventListener('click', function () {
+        document.getElementById('new-list-name-input').value = '';
+        openModal('new-list-modal');
+      });
+
+      document.getElementById('new-list-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = String(document.getElementById('new-list-name-input').value || '').trim();
+        if (!name) return;
+        var newTab = {
+          id: 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: name
+        };
+        state.customListTabs.push(newTab);
+        state.activeTodoTabId = newTab.id;
+        saveState();
+        closeModal('new-list-modal');
+        renderHeroBoard();
+        renderTodoView();
+        showToast('Created list "' + name + '"');
+      });
+
+      function removeActiveCustomTab() {
+        if (state.activeTodoTabId === 'deployment_tracker') return;
+        state.customListTabs = state.customListTabs.filter(function (t) { return t.id !== state.activeTodoTabId; });
+        state.activeTodoTabId = 'deployment_tracker';
+        saveState();
+        renderHeroBoard();
+        renderTodoView();
+        showToast('Removed list tab');
+      }
+
+      document.getElementById('remove-current-tab-btn').addEventListener('click', removeActiveCustomTab);
+      document.getElementById('empty-tab-remove-btn').addEventListener('click', removeActiveCustomTab);
+      document.getElementById('empty-tab-add-branch-btn').addEventListener('click', function () {
+        document.getElementById('new-branch-name-input').value = '';
+        document.getElementById('new-branch-task-input').value = '';
+        document.getElementById('new-branch-status-input').value = '';
+        openModal('add-branch-modal');
+      });
+
+      document.getElementById('add-branch-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var bName = String(document.getElementById('new-branch-name-input').value || '').trim().toUpperCase();
+        var tTitle = String(document.getElementById('new-branch-task-input').value || '').trim().toUpperCase();
+        var sText = String(document.getElementById('new-branch-status-input').value || '').trim();
+        if (!bName || !tTitle) return;
+
+        var nextNum = state.branches.length + 1;
+        state.branches.push({
+          id: 'br_' + Date.now(),
+          code: String(nextNum).padStart(2, '0'),
+          name: bName,
+          tasks: [
+            {
+              id: 't_' + Date.now(),
+              title: tTitle,
+              statusText: sText,
+              done: false,
+              expanded: false,
+              note: '',
+              checklist: makeChecklist(false)
+            }
+          ]
+        });
+        saveState();
+        closeModal('add-branch-modal');
+        renderHeroBoard();
+        renderTodoView();
+        showToast('Added branch ' + bName);
+      });
+
+      document.getElementById('add-task-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var bId = document.getElementById('add-task-branch-id').value;
+        var title = String(document.getElementById('new-task-title-input').value || '').trim().toUpperCase();
+        var statusText = String(document.getElementById('new-task-status-input').value || '').trim();
+        if (!bId || !title) return;
+
+        var br = state.branches.find(function (b) { return b.id === bId; });
+        if (!br) return;
+        br.tasks = br.tasks || [];
+        br.tasks.push({
+          id: 't_' + Date.now(),
+          title: title,
+          statusText: statusText,
+          done: false,
+          expanded: false,
+          note: '',
+          checklist: makeChecklist(false)
+        });
+        saveState();
+        closeModal('add-task-modal');
+        renderHeroBoard();
+        renderTodoView();
+        showToast('Added task');
+      });
+
+      document.getElementById('edit-task-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var bId = document.getElementById('edit-task-branch-id').value;
+        var tId = document.getElementById('edit-task-id').value;
+        var title = String(document.getElementById('edit-task-title-input').value || '').trim().toUpperCase();
+        var statusText = String(document.getElementById('edit-task-status-input').value || '').trim();
+        var note = String(document.getElementById('edit-task-note-input').value || '');
+        if (!bId || !tId || !title) return;
+
+        var br = state.branches.find(function (b) { return b.id === bId; });
+        var tk = br ? (br.tasks || []).find(function (t) { return t.id === tId; }) : null;
+        if (!tk) return;
+
+        tk.title = title;
+        tk.statusText = statusText;
+        tk.note = note;
+        saveState();
+        closeModal('edit-task-modal');
+        renderHeroBoard();
+        renderTodoView();
+        showToast('Updated task');
+      });
+
+      // Progression Tracker add form
+      document.getElementById('add-candidate-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = String(document.getElementById('candidate-name-input').value || '').trim();
+        var branch = String(document.getElementById('candidate-branch-input').value || '').trim().toUpperCase();
+        if (!name || !branch) return;
+
+        state.candidates.push({
+          id: 'cand_' + Date.now(),
+          name: name,
+          branch: branch,
+          deployed: false,
+          deployedDate: '',
+          backedOut: false,
+          steps: CANDIDATE_PROGRESSION_STEPS.map(function () { return false; })
+        });
+        document.getElementById('candidate-name-input').value = '';
+        document.getElementById('candidate-branch-input').value = '';
+        saveState();
+        renderHeroBoard();
+        renderProgressionView();
+        showToast('Added ' + name);
+      });
+
+      document.getElementById('edit-candidate-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var cId = document.getElementById('edit-candidate-id').value;
+        var name = String(document.getElementById('edit-candidate-name-input').value || '').trim();
+        var branch = String(document.getElementById('edit-candidate-branch-input').value || '').trim().toUpperCase();
+        var customDate = String(document.getElementById('edit-candidate-date-input').value || '').trim();
+        if (!cId || !name || !branch) return;
+
+        var cand = state.candidates.find(function (c) { return c.id === cId; });
+        if (!cand) return;
+        cand.name = name;
+        cand.branch = branch;
+        if (customDate) {
+          cand.deployedDate = customDate;
+          if (!cand.backedOut) cand.deployed = true;
+        }
+        saveState();
+        closeModal('edit-candidate-modal');
+        renderHeroBoard();
+        renderProgressionView();
+        showToast('Updated candidate details');
+      });
+
+      // Liquidation controls & expense form
+      document.getElementById('new-cutoff-btn').addEventListener('click', function () {
+        var idx = state.liquidation.cutoffs.length + 1;
+        var newC = {
+          id: 'cutoff_' + Date.now(),
+          label: 'Cutoff #' + idx,
+          budget: 5000,
+          cashAdvance: 0,
+          notes: '',
+          expenses: []
+        };
+        state.liquidation.cutoffs.push(newC);
+        state.liquidation.activeCutoffId = newC.id;
+        saveState();
+        renderHeroBoard();
+        renderLiquidationView();
+        showToast('Created new cutoff');
+      });
+
+      document.getElementById('delete-cutoff-btn').addEventListener('click', function () {
+        if (state.liquidation.cutoffs.length <= 1) {
+          showToast('At least one cutoff is required');
+          return;
+        }
+        state.liquidation.cutoffs = state.liquidation.cutoffs.filter(function (c) {
+          return c.id !== state.liquidation.activeCutoffId;
+        });
+        state.liquidation.activeCutoffId = state.liquidation.cutoffs[0].id;
+        saveState();
+        renderHeroBoard();
+        renderLiquidationView();
+        showToast('Deleted cutoff');
+      });
+
+      document.getElementById('save-cutoff-btn').addEventListener('click', function () {
+        persistLiquidationSnapshot();
+        renderHeroBoard();
+        renderLiquidationView();
+        showToast('Saved cutoff budget');
+      });
+
+      document.getElementById('add-expense-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        persistLiquidationSnapshot();
+        var cutoff = getActiveCutoff();
+        if (!cutoff) return;
+
+        var desc = String(document.getElementById('expense-desc-input').value || '').trim();
+        var receipt = String(document.getElementById('expense-receipt-input').value || '').trim();
+        var amount = Number(document.getElementById('expense-amount-input').value);
+        if (!desc || isNaN(amount) || amount <= 0) return;
+
+        cutoff.expenses = cutoff.expenses || [];
+        cutoff.expenses.push({
+          id: 'exp_' + Date.now(),
+          desc: desc,
+          receipt: receipt,
+          amount: amount,
+          date: state.calendar.selectedDate || new Date().toISOString().slice(0, 10)
+        });
+
+        document.getElementById('expense-desc-input').value = '';
+        document.getElementById('expense-receipt-input').value = '';
+        document.getElementById('expense-amount-input').value = '';
+        saveState();
+        renderHeroBoard();
+        renderLiquidationView();
+        showToast('Expense logged');
+      });
+
+      // Calendar navigation & custom event form
+      document.getElementById('cal-prev-btn').addEventListener('click', function () {
+        if (state.calendar.month === 0) {
+          state.calendar.month = 11;
+          state.calendar.year -= 1;
+        } else {
+          state.calendar.month -= 1;
+        }
+        saveState();
+        renderHeroBoard();
+        renderCalendarView();
+      });
+
+      document.getElementById('cal-next-btn').addEventListener('click', function () {
+        if (state.calendar.month === 11) {
+          state.calendar.month = 0;
+          state.calendar.year += 1;
+        } else {
+          state.calendar.month += 1;
+        }
+        saveState();
+        renderHeroBoard();
+        renderCalendarView();
+      });
+
+      document.getElementById('cal-today-btn').addEventListener('click', function () {
+        var now = new Date();
+        state.calendar.year = now.getFullYear();
+        state.calendar.month = now.getMonth();
+        state.calendar.selectedDate = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        saveState();
+        renderHeroBoard();
+        renderCalendarView();
+      });
+
+      document.getElementById('custom-calendar-event-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var inp = document.getElementById('custom-calendar-event-input');
+        var val = String(inp.value || '').trim();
+        if (!val) return;
+        addCalendarEntry(val, '#0EA5E9');
+        inp.value = '';
+      });
+
+      // Right-end pill triggers: Sticky Notes & Palette
+      document.getElementById('open-sticky-notes-btn').addEventListener('click', function () {
+        renderStickyNotesBoard();
+        openModal('sticky-notes-modal');
+      });
+
+      document.getElementById('add-sticky-note-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var titleVal = String(document.getElementById('sticky-title-input').value || '').trim();
+        var bodyVal = String(document.getElementById('sticky-body-input').value || '').trim();
+        var colorVal = document.getElementById('sticky-color-select').value || 'amber';
+        if (!bodyVal) return;
+
+        var targetBoard = state.activeStickyBoard === 'Trash' ? 'Main' : (state.activeStickyBoard || 'Main');
+        state.stickyNotes.push({
+          id: 'sn_' + Date.now(),
+          board: targetBoard,
+          title: titleVal,
+          body: bodyVal,
+          color: colorVal
+        });
+        document.getElementById('sticky-title-input').value = '';
+        document.getElementById('sticky-body-input').value = '';
+        saveState();
+        renderStickyNotesBoard();
+        showToast('Sticky note pinned');
+      });
+
+      document.getElementById('sticky-move-all-trash-btn').addEventListener('click', function () {
+        var activeBoard = state.activeStickyBoard || 'Main';
+        if (activeBoard === 'Trash') return;
+        state.stickyNotes.forEach(function (n) {
+          if (n.board === activeBoard) n.board = 'Trash';
+        });
+        saveState();
+        renderStickyNotesBoard();
+        showToast('Moved board notes to Trash');
+      });
+
+      document.getElementById('open-palette-btn').addEventListener('click', function () {
+        renderPaletteSwatches();
+        openModal('palette-modal');
+      });
+
+      document.getElementById('custom-bg-color-input').addEventListener('input', function (e) {
+        applyBackgroundColor(e.target.value);
+        saveState();
+      });
+
+      // Customize Header Modal
+      document.getElementById('open-customize-btn').addEventListener('click', function () {
+        var cfg = state.heroConfig || {};
+        document.getElementById('hero-custom-title-input').value = cfg.customTitle || '';
+        document.getElementById('hero-font-select').value = cfg.fontKey || 'sans';
+        document.getElementById('hero-tint-input').value = cfg.tintColor || '#121629';
+        var op = cfg.opacity != null ? Number(cfg.opacity) : 92;
+        document.getElementById('hero-opacity-range').value = op;
+        document.getElementById('hero-opacity-label').textContent = op + '%';
+        openModal('customize-header-modal');
+      });
+
+      document.getElementById('hero-opacity-range').addEventListener('input', function (e) {
+        document.getElementById('hero-opacity-label').textContent = e.target.value + '%';
+      });
+
+      document.getElementById('hero-bg-image-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          state.heroConfig.bgImage = String(ev.target.result || '');
+          saveState();
+          renderHeroBoard();
+          showToast('Header background image applied');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('save-hero-customize-btn').addEventListener('click', function () {
+        state.heroConfig.customTitle = String(document.getElementById('hero-custom-title-input').value || '').trim();
+        state.heroConfig.fontKey = document.getElementById('hero-font-select').value || 'sans';
+        state.heroConfig.tintColor = document.getElementById('hero-tint-input').value || '#121629';
+        state.heroConfig.opacity = Number(document.getElementById('hero-opacity-range').value) || 92;
+        saveState();
+        closeModal('customize-header-modal');
+        renderHeroBoard();
+        showToast('Header updated');
+      });
+
+      document.getElementById('reset-hero-customize-btn').addEventListener('click', function () {
+        state.heroConfig = {
+          customTitle: '',
+          fontKey: 'sans',
+          tintColor: '#121629',
+          opacity: 92,
+          bgImage: ''
+        };
+        saveState();
+        closeModal('customize-header-modal');
+        renderHeroBoard();
+        showToast('Header reset to default');
+      });
+
+      // Workspace Menu & Backup
+      document.getElementById('brand-menu-btn').addEventListener('click', function () {
+        openModal('workspace-menu-modal');
+      });
+
+      var quickExportBtn = document.getElementById('quick-export-json-btn');
+      if (quickExportBtn) {
+        quickExportBtn.addEventListener('click', exportWorkspaceJson);
+      }
+
+      var quickImportInput = document.getElementById('quick-import-json-input');
+      if (quickImportInput) {
+        quickImportInput.addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          importWorkspaceJsonFile(file, e.target);
+        });
+      }
+
+      document.getElementById('export-json-btn').addEventListener('click', exportWorkspaceJson);
+
+      document.getElementById('import-json-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        importWorkspaceJsonFile(file, e.target);
+      });
+
+      document.getElementById('reset-demo-data-btn').addEventListener('click', function () {
+        state = createDefaultState();
+        saveState();
+        closeModal('workspace-menu-modal');
+        applyBackgroundColor(state.bgColor || '#EEF1FB');
+        renderAll();
+        showToast('Reset to initial branch list');
+      });
+
+      // Explicit & Delegated Modal Close Handlers (X buttons, Done buttons, Backdrop click & Escape key)
+      var ALL_MODAL_IDS = [
+        'new-list-modal',
+        'add-branch-modal',
+        'add-task-modal',
+        'edit-task-modal',
+        'edit-candidate-modal',
+        'customize-header-modal',
+        'palette-modal',
+        'sticky-notes-modal',
+        'workspace-menu-modal'
+      ];
+
+      function closeAllOpenModals() {
+        ALL_MODAL_IDS.forEach(function (modalId) {
+          closeModal(modalId);
+        });
+      }
+
+      var closeBgBtn = document.getElementById('close-bg-btn');
+      if (closeBgBtn) {
+        closeBgBtn.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal('palette-modal');
+        };
+      }
+
+      var closeCorkboardBtn = document.getElementById('close-corkboard-btn');
+      if (closeCorkboardBtn) {
+        closeCorkboardBtn.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal('sticky-notes-modal');
+        };
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      ALL_MODAL_IDS.forEach(function (modalId) {
+        var overlayEl = document.getElementById(modalId);
+        if (!overlayEl) return;
+        overlayEl.addEventListener('click', function (e) {
+          if (e.target === overlayEl) {
+            closeModal(modalId);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.keyCode === 27) {
+          closeAllOpenModals();
+        }
+      });
+
+      // Boot application with multi-layer persistence hydration
+      function initApp() {
+        syncAuthShell();
+        readIndexedDBSnapshot(function (idbPayload) {
+          if (!idbPayload || typeof idbPayload !== 'object') return;
+          var idbTime = Number(idbPayload.updatedAt) || 0;
+          var currentTime = Number(state.updatedAt) || 0;
+          if (!state.hasCustomState || idbTime > currentTime) {
+            state = hydrateStateFromSnapshot(idbPayload);
+            writeStorage(STATE_KEY, JSON.stringify(state));
+            writeWindowNameFallback(state);
+            if (getSessionEmail()) {
+              applyBackgroundColor(state.bgColor || '#EEF1FB');
+              renderAll();
+            }
+          }
+        });
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
