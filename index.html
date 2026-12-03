@@ -6,6 +6,7 @@
   <title>Citron — Complete Offline-First App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -40,6 +41,45 @@
     .sticky-rose { background-color: #FECDD3; color: #4C0519; }
     .sticky-lime { background-color: #D9F99D; color: #1A2E05; }
     .sticky-violet { background-color: #DDD6FE; color: #2E1065; }
+
+    /* Library Bookshelf & Hardbound Book Styling */
+    .library-shelf-row {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.9) 0%, rgba(241, 245, 249, 0.95) 86%, #cbd5e1 86%, #e2e8f0 94%, #94a3b8 100%);
+      border-bottom: 6px solid #cbd5e1;
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+    }
+    .hardbound-book {
+      position: relative;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow:
+        -6px 8px 16px rgba(15, 23, 42, 0.22),
+        inset 12px 0 14px -6px rgba(0, 0, 0, 0.28),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .hardbound-book:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow:
+        -8px 14px 22px rgba(15, 23, 42, 0.28),
+        inset 12px 0 14px -6px rgba(0, 0, 0, 0.28),
+        inset 0 3px 0 rgba(255, 255, 255, 0.45);
+    }
+    .hardbound-book::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 11px;
+      width: 2px;
+      background: rgba(0, 0, 0, 0.22);
+      box-shadow: 1px 0 0 rgba(255, 255, 255, 0.22);
+    }
+    .ruled-notebook-paper {
+      background-color: #FFFDF7;
+      background-image: linear-gradient(to bottom, transparent 31px, #E2E8F0 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
 
     input[type="time"] {
       max-width: 100%;
@@ -239,12 +279,38 @@
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
             </button>
+
+            <!-- 7. HR Tools Toggle Pill -->
+            <button
+              id="hr-nav-toggle-btn"
+              type="button"
+              title="HR Tools (Templates & Interviews)"
+              aria-label="Toggle HR Tools Bar"
+              aria-expanded="false"
+              class="inline-flex items-center justify-center h-9 px-2.5 rounded-full text-xs font-black tracking-tight bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer shrink-0"
+            >
+              HR
+            </button>
           </nav>
         </div>
 
-        <!-- Right: Small Quick Pill (Sticky Notes + Customize Header) + Hamburger Menu Button ("☰") -->
+        <!-- Right: Small Quick Pill (Notebooks + Sticky Notes + Customize Header) + Hamburger Menu Button ("☰") -->
         <div class="relative flex items-center gap-2 shrink-0">
           <div class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-white/15 border border-white/20 shadow-2xs">
+            <button
+              id="quick-notebooks-btn"
+              type="button"
+              data-view-target="notebooks"
+              title="Library Notebooks (Up to 100 Pages)"
+              aria-label="Library Notebooks"
+              class="view-tab-btn inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </button>
+
             <button
               id="quick-sticky-notes-btn"
               type="button"
@@ -332,6 +398,15 @@
             </button>
 
             <button
+              id="menu-open-notebooks-btn"
+              type="button"
+              class="w-full px-3 py-2 rounded-xl hover:bg-emerald-50 text-left text-xs font-extrabold text-slate-800 hover:text-emerald-800 flex items-center justify-between transition cursor-pointer"
+            >
+              <span>Library Notebooks</span>
+              <span class="text-emerald-600">📚</span>
+            </button>
+
+            <button
               id="open-palette-btn"
               type="button"
               class="w-full px-3 py-2 rounded-xl hover:bg-purple-50 text-left text-xs font-extrabold text-slate-800 hover:text-purple-800 flex items-center justify-between transition cursor-pointer"
@@ -341,6 +416,15 @@
             </button>
 
             <div class="pt-1 border-t border-slate-100 space-y-1">
+              <button
+                id="menu-export-excel-btn"
+                type="button"
+                class="w-full px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-left text-xs font-extrabold text-emerald-800 flex items-center justify-between transition cursor-pointer"
+              >
+                <span>Export Excel Report (.xlsx)</span>
+                <span>📊</span>
+              </button>
+
               <button
                 id="menu-export-json-btn"
                 type="button"
@@ -377,6 +461,42 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- HR Expandable Sub-Bar (Speech Bubble + Megaphone) -->
+      <div id="hr-sub-bar" class="hidden bg-[#4A4BD4] border-t border-white/15">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+          <span class="text-[10px] font-black uppercase tracking-widest text-indigo-200 px-1.5">HR Tools</span>
+
+          <!-- Speech Bubble Icon: Communication Templates -->
+          <button
+            type="button"
+            data-view-target="hr_templates"
+            title="Message & Email Presets"
+            aria-label="Message & Email Presets"
+            class="view-tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>Templates</span>
+          </button>
+
+          <!-- Megaphone Icon: Interview Evaluation -->
+          <button
+            type="button"
+            data-view-target="hr_interviews"
+            title="Interview Evaluation"
+            aria-label="Interview Evaluation"
+            class="view-tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11l18-5v12L3 14v-3z" />
+              <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+            </svg>
+            <span>Interviews</span>
+          </button>
         </div>
       </div>
     </header>
@@ -956,170 +1076,362 @@
           </form>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-1.5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
             <button type="button" data-rz-filter="all" class="rz-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white cursor-pointer">All Cases</button>
             <button type="button" data-rz-filter="active" class="rz-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Active</button>
             <button type="button" data-rz-filter="resolved" class="rz-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Resolved</button>
           </div>
-          <input
-            id="rz-search-input"
-            type="text"
-            placeholder="Search employee, branch, or violation..."
-            class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-rose-500 focus:outline-none text-xs"
-          />
+          <input id="rz-search-input" type="text" placeholder="Search employee, branch, or violation..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium" />
         </div>
 
         <div id="redzone-cases-container" class="space-y-3"></div>
       </section>
 
       <!-- =================================================================== -->
-      <!-- VIEW 7: USER'S MANUAL & FEATURE TUTORIAL                            -->
+      <!-- VIEW 7: USER'S MANUAL & V4 FEATURE TUTORIAL                         -->
       <!-- =================================================================== -->
       <section id="view-manual" class="hidden space-y-5">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-widest text-[#5B5CE6]">Citron Operations Guide</p>
-            <h2 class="text-lg sm:text-xl font-black text-slate-900">User's Manual &amp; Feature Tutorial</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              A complete walkthrough of every module, shortcut, and offline backup tool inside Citron Workspace.
-            </p>
+        <div class="bg-gradient-to-br from-[#121629] via-[#1C2242] to-[#2E2563] text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-lime-300 text-xs font-extrabold uppercase tracking-wider">Citron v4 Command Center Guide</span>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">User's Manual &amp; Feature Tutorial</h1>
+            <p class="text-xs sm:text-sm text-slate-200 max-w-2xl">Complete walkthrough of every workspace module, HR recruitment presets, 100-page library notebooks, monthly multi-tab Excel exports, and offline JSON backups.</p>
           </div>
-          <button
-            id="manual-back-to-app-btn"
-            type="button"
-            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
-          >
-            ← Back to To-Do List
-          </button>
+          <button type="button" data-view-target="todo" class="view-tab-btn self-start px-4 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-indigo-50 text-xs font-extrabold shadow-sm cursor-pointer">← Back to Workspace</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- 1. To-Do List -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 01. To-Do List & Branch Deployment -->
+          <article class="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center text-xs">01</span>
-              <h3 class="font-black text-base text-slate-900">Branch Deployment &amp; To-Do List</h3>
+              <h3 class="font-black text-base text-slate-900">Branch Deployment &amp; To-Do Lists</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Manage staffing requests, buffers, and deployment tasks organized by branch or custom list tabs.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Add Branch / + Task:</strong> Create new store cards or add specific male/female staffing requests.</li>
-              <li><strong>6-Step Task Checklist:</strong> Tap any task row to expand its built-in stages (<em>Interview, Completion of Requirements, Contract Signing, Orientation, Deployment,</em> and <em>BACKED OUT</em>) plus a private task note box.</li>
-              <li><strong>Drag &amp; Drop Reordering:</strong> Drag branches or individual tasks to reprioritize or move tasks across branches.</li>
-              <li><strong>Custom Lists &amp; Filters:</strong> Use <em>+ New List</em> for separate boards, filter by <em>All / Not Done / Done</em>, or tap <em>Copy Summary</em> to share updates.</li>
-            </ul>
+            <p class="text-xs text-slate-600 leading-relaxed">Organize branch staffing replacements and buffers. Drag branches or tasks to reorder, tap a task row to open its 6-step deployment checklist (Interview, Requirements, Contract Signing, Orientation, Deployment, BACKED OUT) and notes, or create custom list tabs via <strong>+ New List</strong>.</p>
           </article>
 
-          <!-- 2. Progression Tracker -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 02. Progression Tracker -->
+          <article class="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center text-xs">02</span>
               <h3 class="font-black text-base text-slate-900">Candidate Progression Tracker</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Follow individual applicants from initial interview up to branch deployment with deadline alerts.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Compact Collapsible Cards:</strong> Candidate cards stay compact by default and show their target branch, start date, and deadline badge (<em>DUE SOON</em>, <em>DUE TODAY</em>, or <em>OVERDUE</em>). Tap a card to expand its milestone checklist.</li>
-              <li><strong>5. DEPLOYED Auto-Stamp:</strong> Tapping <em>5. DEPLOYED</em> automatically stamps today's deployment date and updates the top progress bar.</li>
-              <li><strong>BACKED OUT Toggle:</strong> Marks an applicant as backed out and disables active deployment steps while preserving their record.</li>
-            </ul>
+            <p class="text-xs text-slate-600 leading-relaxed">Track individual applicants from Interview through Brand Orientation with deadline alerts (Due Soon, Due Today, Overdue). Tapping <strong>5. DEPLOYED</strong> auto-stamps the deployment date; checking <strong>BACKED OUT</strong> locks the card cleanly.</p>
           </article>
 
-          <!-- 3. Liquidation & Expense Tracker -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 03. HR Sub-Bar & Communication Templates -->
+          <article class="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 font-black flex items-center justify-center text-xs">03</span>
-              <h3 class="font-black text-base text-slate-900">Liquidation &amp; Expense Tracker</h3>
+              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center text-xs">03</span>
+              <h3 class="font-black text-base text-slate-900">HR Sub-Bar &amp; Quick-Copy Templates</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Track field allowances, cash advances, and receipt expenses per pay cutoff.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Multiple Cutoffs:</strong> Switch between cutoffs or click <em>+ New Cutoff</em> to start a fresh liquidation period.</li>
-              <li><strong>Dynamic Balance Bar:</strong> Set your <em>Allocated Budget (₱)</em> and <em>Cash Advance (₱)</em>; as expenses and OR/Receipt numbers are added, the hero bar updates your remaining balance automatically.</li>
-              <li><strong>One-Tap Summary:</strong> Tap <em>Copy Summary</em> in the top hero banner to copy total budget, spent amount, and remaining cash.</li>
-            </ul>
+            <p class="text-xs text-slate-600 leading-relaxed">Tap <strong>HR</strong> in the top bar to reveal the HR drawer. Open <strong>Templates (Speech Bubble)</strong> to manage <strong>SMS</strong>, <strong>Posting</strong>, and <strong>Email</strong> presets or follow-up scripts. Tap any card to expand, <strong>Edit</strong> to refine text, or <strong>Copy</strong> in one tap.</p>
           </article>
 
-          <!-- 4. Calendar & Time In/Out DTR -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 04. Interview Evaluation Rubrics -->
+          <article class="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 font-black flex items-center justify-center text-xs">04</span>
-              <h3 class="font-black text-base text-slate-900">Calendar &amp; Time In / Out DTR Log</h3>
+              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center text-xs">04</span>
+              <h3 class="font-black text-base text-slate-900">Interview Evaluation (Structured &amp; Competency)</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Schedule field activities and log daily attendance hours on a single interactive calendar.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Event Mode:</strong> Select any date and tap color-coded Quick Chips (<em>Orientation, Interview, Deployment, Cubao, Day Off</em>) or add custom notes—entries appear directly beneath the date number.</li>
-              <li><strong>In &amp; Out (DTR) Mode:</strong> Switch the toggle below the calendar to <em>In &amp; Out</em>, choose a branch location, tap <em>Stamp Time In / Out</em>, and save shifts.</li>
-              <li><strong>Cutoff DTR Report:</strong> Select a start and end date to calculate total rendered hours and copy a formatted DTR summary.</li>
-            </ul>
+            <p class="text-xs text-slate-600 leading-relaxed">Open <strong>Interviews (Megaphone)</strong> in the HR bar to switch between <strong>Structured interview</strong> and <strong>Competency based recruitment</strong>. Create cards with a verification checklist first and interviewer notes underneath, edit criteria anytime, and copy the full evaluation summary.</p>
           </article>
 
-          <!-- 5. Payslip Log & Offline OCR -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 05. Library Notebooks (Up to 100 Pages) -->
+          <article class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 font-black flex items-center justify-center text-xs">05</span>
-              <h3 class="font-black text-base text-slate-900">Payslip Log &amp; Offline OCR Scanner</h3>
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs">05</span>
+              <h3 class="font-black text-base text-slate-900">Library Notebooks (Up to 100 Pages per Book)</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Digitize paper pay advice slips offline and archive full-resolution photos in your Photo Dump.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Choose File &amp; Scan Text:</strong> Pick a payslip photo from your gallery/files and tap <em>Scan Text</em>. Citron extracts the text into a clean single-column list and auto-fills Gross Earnings, Deductions, and Net Pay.</li>
-              <li><strong>Photo Dump Archive:</strong> Switch to the <em>Photo Dump Archive</em> tab to browse all saved payslip photos grouped by cutoff and tap any photo to inspect or quick-edit Net Pay.</li>
-            </ul>
+            <p class="text-xs text-slate-700 leading-relaxed">Tap the <strong>Book icon</strong> in the top-right pill (or Menu ☰ → Library Notebooks) to view your bookshelf of color-coded hardbound books. Tap <strong>+</strong> to create a new book, or open any book to write across <strong>Pages 1 to 100</strong> on ruled notebook paper with auto-save.</p>
           </article>
 
-          <!-- 6. Red Zone Violation Tracker -->
-          <article class="bg-white border border-rose-200 rounded-2xl p-5 space-y-2.5">
+          <!-- 06. Monthly Multi-Tab Excel (.xlsx) Export -->
+          <article class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 font-black flex items-center justify-center text-xs">06</span>
-              <h3 class="font-black text-base text-slate-900">Red Zone · Violation &amp; Case Tracker</h3>
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs">06</span>
+              <h3 class="font-black text-base text-slate-900">Monthly Multi-Tab Excel (.xlsx) Report</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Document employee infractions, attach photo evidence, and track disciplinary escalation stages.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Violation Chips &amp; Stages:</strong> Log cases with quick violation tags (<em>AWOL, Tardiness, Store Policy,</em> etc.) and update escalation stages from <em>Needs Action</em> to <em>Resolved</em>.</li>
-              <li><strong>Edit &amp; Copy Incident Report:</strong> Edit any logged case anytime or tap <em>Copy Incident Report</em> for a formatted report ready to paste into messages or emails.</li>
-            </ul>
+            <p class="text-xs text-slate-700 leading-relaxed">Open <strong>Menu ☰ → Export Excel Report (.xlsx)</strong> to download a multi-worksheet Excel workbook containing separate tabs for Summary, To-Do Tasks, Progression, Interviews, Calendar &amp; DTR, Payslips, Liquidation, Red Zone, and Notebooks—filtered to your chosen Month &amp; Year.</p>
           </article>
 
-          <!-- 7. Sticky Notes & Header Customization -->
-          <article class="bg-white border border-slate-200/80 rounded-2xl p-5 space-y-2.5">
+          <!-- 07. Liquidation, Calendar DTR, Payslips & Red Zone -->
+          <article class="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 font-black flex items-center justify-center text-xs">07</span>
-              <h3 class="font-black text-base text-slate-900">Corkboard Sticky Notes &amp; Header Theme</h3>
+              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-[#5B5CE6] font-black flex items-center justify-center text-xs">07</span>
+              <h3 class="font-black text-base text-slate-900">Liquidation, Calendar DTR, Payslips &amp; Red Zone</h3>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Use the top-right quick pill and menu controls to pin reminders and personalize your workspace.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Quick Pill Shortcuts:</strong> Tap the notepad icon next to the menu button to open your <em>Corkboard Sticky Notes</em> (<em>Main, Work, Family, Trash</em>), or tap the pencil icon to customize the hero banner title, font, tint, and cover photo.</li>
-              <li><strong>Background Palette:</strong> Open the hamburger menu (<em>☰</em>) and choose <em>Background Palette</em> to switch page colors anytime.</li>
-            </ul>
+            <p class="text-xs text-slate-600 leading-relaxed">Track cutoff budgets &amp; receipts in <strong>Liquidation</strong>, log schedule chips or one-tap Time In / Time Out shifts in <strong>Calendar</strong>, scan pay advice photos offline in <strong>Payslips (₱)</strong>, and document employee cases with photo proof in <strong>Red Zone</strong>.</p>
           </article>
 
-          <!-- 8. Export & Import JSON (Data Backup & Transfer) -->
-          <article class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-5 space-y-2.5">
+          <!-- 08. Export & Import JSON (Data Backup & Transfer) -->
+          <article class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-5 space-y-2">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-[#5B5CE6] text-white font-black flex items-center justify-center text-xs">08</span>
-              <h3 class="font-black text-base text-slate-900">Export &amp; Import .JSON (Backup &amp; Device Transfer)</h3>
+              <h3 class="font-black text-base text-slate-900">Export &amp; Import .JSON (Backup &amp; Transfer)</h3>
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              Citron saves all data locally in your browser (<strong>localStorage + IndexedDB</strong>) so your records stay intact even when the app updates—no internet or server required.
-            </p>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Export Workspace JSON (Menu ☰ → Export Workspace JSON):</strong> Downloads a complete <code>.json</code> save file containing all your tasks, candidates, liquidation cutoffs, calendar DTR logs, payslips, Red Zone cases, and sticky notes.</li>
-              <li><strong>Import Workspace JSON (Menu ☰ → Import Workspace JSON):</strong> Select a previously exported <code>.json</code> file to restore your entire workspace on a new phone, tablet, laptop, or different browser.</li>
-              <li><strong>Best Practice:</strong> Export a backup file periodically and store it in Google Drive or your device downloads before switching devices or clearing browser history.</li>
-            </ul>
+            <p class="text-xs text-slate-700 leading-relaxed">All records stay saved in your browser (<strong>localStorage + IndexedDB</strong>) across app updates. Use <strong>Menu ☰ → Export Workspace JSON</strong> to download a full portable save file, and <strong>Import Workspace JSON</strong> to transfer everything to another phone, tablet, or browser.</p>
           </article>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 8: HR COMMUNICATION TEMPLATES (SMS | POSTING | EMAIL)          -->
+      <!-- =================================================================== -->
+      <section id="view-hr_templates" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">HR Message &amp; Follow-up Presets</h2>
+              <p class="text-xs text-slate-500">Tap any card to expand its full message, edit it anytime, or quick-copy to your clipboard.</p>
+            </div>
+            <button
+              id="toggle-add-hr-template-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+            >
+              <span class="px-1.5 py-0.5 rounded bg-white/20 font-black">+</span>
+              <span>| add template or follow-up template</span>
+            </button>
+          </div>
+
+          <!-- Three Tabs (SMS | Posting | Email) -->
+          <div id="hr-template-tabs" class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
+
+          <!-- Add / Edit Template Collapsible Drawer -->
+          <form id="add-hr-template-form" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <input id="hr-tpl-edit-id-input" type="hidden" />
+            <div class="flex items-center justify-between">
+              <span id="hr-tpl-form-heading" class="text-xs font-black uppercase tracking-wider text-[#5B5CE6]">New Communication Template</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <label for="hr-tpl-title-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Template Title</label>
+                <input id="hr-tpl-title-input" type="text" required placeholder="e.g. Initial Interview Invite" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="hr-tpl-category-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Category Tab</label>
+                <select id="hr-tpl-category-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold">
+                  <option value="SMS">SMS</option>
+                  <option value="Posting">Posting</option>
+                  <option value="Email">Email</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4 flex items-end">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-700 cursor-pointer w-full">
+                  <input id="hr-tpl-followup-cb" type="checkbox" class="w-4 h-4 rounded accent-[#5B5CE6]" />
+                  <span>Mark as Follow-up Template</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="hr-tpl-body-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Message / Script Body</label>
+              <textarea id="hr-tpl-body-input" rows="4" required placeholder="Write your SMS, job posting, email, or follow-up reminder script..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-[#5B5CE6] focus:outline-none text-xs sm:text-sm"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button id="cancel-add-hr-template-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+              <button id="submit-hr-template-btn" type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Save Template</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Expanding Template Cards Grid -->
+        <div id="hr-templates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 9: INTERVIEW EVALUATION (STRUCTURED | COMPETENCY-BASED)        -->
+      <!-- =================================================================== -->
+      <section id="view-hr_interviews" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">Interview Evaluation Cards</h2>
+              <p class="text-xs text-slate-500">Evaluate applicants using Structured Interview or Competency-Based Recruitment rubrics.</p>
+            </div>
+            <button
+              id="toggle-add-interview-card-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+            >
+              <span>+ Add Card</span>
+            </button>
+          </div>
+
+          <!-- Two Tabs (Structured interview | Competency based recruitment) -->
+          <div id="hr-interview-tabs" class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100"></div>
+
+          <!-- Add / Edit Interview Evaluation Card Form -->
+          <form id="add-interview-card-form" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3.5">
+            <input id="iv-edit-id-input" type="hidden" />
+            <div class="flex items-center justify-between">
+              <span id="iv-form-heading" class="text-xs font-black uppercase tracking-wider text-[#5B5CE6]">New Evaluation Card</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="iv-candidate-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Candidate / Guide Title</label>
+                <input id="iv-candidate-input" type="text" required placeholder="e.g. Maria Santos — Store Crew" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold" />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="iv-branch-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Branch / Role</label>
+                <input id="iv-branch-input" type="text" placeholder="e.g. SM BACOOR" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="iv-style-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Interview Style Tab</label>
+                <select id="iv-style-select" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold">
+                  <option value="Structured interview">Structured interview</option>
+                  <option value="Competency based recruitment">Competency based recruitment</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Two Add Options: (Add a checklist) and (Add a note) -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                id="iv-add-checklist-opt-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] border border-indigo-200 text-xs font-extrabold cursor-pointer"
+              >
+                <span>+ Add a checklist</span>
+              </button>
+              <button
+                id="iv-add-note-opt-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold cursor-pointer"
+              >
+                <span>+ Add a note</span>
+              </button>
+            </div>
+
+            <!-- Builder Section 1: Checklist Items (Always rendered first on card) -->
+            <div id="iv-checklist-builder-box" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#5B5CE6]">1. Evaluation Questions &amp; Answer Checklist</span>
+                <button id="iv-append-check-row-btn" type="button" class="text-xs font-extrabold text-[#5B5CE6] hover:underline cursor-pointer">+ Add Item</button>
+              </div>
+              <div id="iv-checklist-draft-rows" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Builder Section 2: Evaluation Note (Rendered after checklist on card) -->
+            <div id="iv-note-builder-box" class="hidden bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="iv-note-draft-input" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">2. Interviewer Note</label>
+                <button id="iv-remove-note-box-btn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Remove note</button>
+              </div>
+              <textarea id="iv-note-draft-input" rows="3" placeholder="Record overall impression, salary expectation, availability, or red flags..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button id="cancel-add-interview-card-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+              <button id="submit-interview-card-btn" type="submit" class="px-4 py-2 rounded-xl bg-[#5B5CE6] hover:bg-[#4B4CD4] text-white text-xs font-extrabold cursor-pointer">Save Evaluation Card</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Structured Interview Evaluation Cards List (Checklist first, Note second) -->
+        <div id="hr-interviews-container" class="space-y-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 10: LIBRARY NOTEBOOKS (BOOKSHELF + 1-100 PAGE EDITOR)          -->
+      <!-- =================================================================== -->
+      <section id="view-notebooks" class="hidden space-y-4">
+        <!-- Bookshelf Mode -->
+        <div id="notebooks-shelf-panel" class="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm">
+          <!-- Classic Green Library Header Bar matching reference style -->
+          <div class="bg-[#16A34A] text-white px-5 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg">📚</span>
+              <h2 class="text-base sm:text-lg font-black tracking-wide uppercase">Notebooks</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="notebooks-total-badge" class="px-2.5 py-1 rounded-full bg-black/15 text-xs font-extrabold">0 books</span>
+              <button
+                id="open-new-book-modal-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#15803D] hover:bg-emerald-50 text-xs font-black shadow-xs cursor-pointer"
+              >
+                <span>+ New Book</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bookshelf Rows Container -->
+          <div class="relative p-4 sm:p-6 bg-slate-50/70 min-h-[340px]">
+            <div id="notebooks-shelf-container" class="space-y-6"></div>
+
+            <!-- Floating Circular '+' Button on bottom-right of shelf -->
+            <button
+              id="fab-new-book-btn"
+              type="button"
+              title="Create New Notebook"
+              aria-label="Create New Notebook"
+              class="fixed sm:absolute bottom-6 right-6 z-20 w-13 h-13 w-12 h-12 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-2xl font-black shadow-xl flex items-center justify-center transition transform hover:scale-105 cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Book Reader / Editor Mode (Pages 1 to 100) -->
+        <div id="notebook-editor-panel" class="hidden bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm">
+          <div id="nb-editor-topbar" class="bg-[#5B5CE6] text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button
+                id="nb-back-to-shelf-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer shrink-0"
+              >
+                ← Bookshelf
+              </button>
+              <div class="min-w-0">
+                <h3 id="nb-active-book-title" class="font-black text-sm sm:text-base truncate">Notebook</h3>
+                <p id="nb-active-book-meta" class="text-[11px] text-white/85">Page 1 of 100 · Auto-saved</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="nb-edit-book-meta-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">Book Settings</button>
+              <button id="nb-copy-page-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold cursor-pointer">Copy Page</button>
+            </div>
+          </div>
+
+          <!-- Page Navigation Controls (1–100) -->
+          <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="nb-prev-page-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 cursor-pointer">← Prev</button>
+              <select id="nb-page-select" aria-label="Select Page 1 to 100" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-900 cursor-pointer"></select>
+              <button id="nb-next-page-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 cursor-pointer">Next →</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="nb-next-blank-page-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer">+ Next Blank Page</button>
+              <button id="nb-clear-page-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Clear Page</button>
+            </div>
+          </div>
+
+          <!-- Ruled Paper Writing Area -->
+          <div class="p-4 sm:p-6 space-y-3 bg-[#FFFDF7]">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <input
+                id="nb-page-title-input"
+                type="text"
+                placeholder="Page heading / topic (optional)..."
+                class="flex-1 bg-transparent text-base sm:text-lg font-black text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <span id="nb-page-indicator-pill" class="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">Page 1 / 100</span>
+            </div>
+
+            <textarea
+              id="nb-page-content-textarea"
+              rows="14"
+              placeholder="Start writing long-form notes on this page... Everything auto-saves offline."
+              class="ruled-notebook-paper w-full px-3 py-1 rounded-xl border border-slate-200/80 focus:border-[#5B5CE6] focus:outline-none text-sm text-slate-800 resize-y min-h-[380px]"
+            ></textarea>
+          </div>
         </div>
       </section>
     </main>
@@ -1128,6 +1440,64 @@
   <!-- ===================================================================== -->
   <!-- 3. MODALS                                                             -->
   <!-- ===================================================================== -->
+
+  <!-- New / Edit Library Book Modal -->
+  <div id="book-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="book-modal-heading" class="text-lg font-black text-slate-900">New Library Book</h3>
+          <p class="text-xs text-slate-500">Each hardbound notebook stores up to 100 ruled pages offline.</p>
+        </div>
+        <button type="button" data-close-modal="book-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="book-form" class="space-y-4">
+        <input id="book-edit-id-input" type="hidden" />
+        <div>
+          <label for="book-title-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Book Title</label>
+          <input id="book-title-input" type="text" required maxlength="32" placeholder="e.g. HR Policies, Recruitment Notes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#16A34A] focus:outline-none text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Cover Color</label>
+          <div id="book-color-picker-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button id="delete-book-btn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">Delete Book</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close-modal="book-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold cursor-pointer">Save Book</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Monthly Multi-Tab Excel (.xlsx) Export Modal -->
+  <div id="excel-export-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Export Monthly Excel Report (.xlsx)</h3>
+          <p class="text-xs text-slate-500">Generates a multi-worksheet Excel workbook filtered by your selected Month &amp; Year.</p>
+        </div>
+        <button type="button" data-close-modal="excel-export-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="excel-month-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Filter by Month &amp; Year</label>
+          <select id="excel-month-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-extrabold text-slate-900 cursor-pointer"></select>
+        </div>
+
+        <div id="excel-preview-summary" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" data-close-modal="excel-export-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+        <button id="download-excel-report-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold shadow-sm cursor-pointer">Download .xlsx Workbook</button>
+      </div>
+    </div>
+  </div>
 
   <!-- New List Modal -->
   <div id="new-list-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1750,6 +2120,15 @@
         { name: 'Slate Dusk', hex: '#E2E8F0' }
       ];
 
+      var BOOK_COVER_COLORS = [
+        { key: 'purple', name: 'Royal Purple', hex: '#8B5CF6' },
+        { key: 'blue', name: 'Cobalt Blue', hex: '#3B82F6' },
+        { key: 'coral', name: 'Coral Red', hex: '#F43F5E' },
+        { key: 'green', name: 'Leaf Green', hex: '#22C55E' },
+        { key: 'amber', name: 'Amber Gold', hex: '#F59E0B' },
+        { key: 'slate', name: 'Charcoal Slate', hex: '#475569' }
+      ];
+
       function makeChecklist(isBackedOut) {
         return FIVE_STEP_TEMPLATE.map(function (label, idx) {
           var isBo = label === 'BACKED OUT';
@@ -1763,6 +2142,7 @@
       }
 
       function createDefaultBranches() {
+        var seedDate = '2026-11-27';
         return [
           {
             id: 'br_1',
@@ -1774,6 +2154,8 @@
                 title: 'DEPLOYMENT FOR REPLACEMENT 1 FEMALE AND 3 MALE',
                 statusText: 'STATUS: Applicants are still completing their requirements. 3 applicants (FEMALE) With Buffer + 1 Deployment of Female | Sourcing of Male Applicant',
                 done: false,
+                startDate: seedDate,
+                endDate: '',
                 expanded: false,
                 note: '',
                 checklist: makeChecklist(false)
@@ -1790,6 +2172,8 @@
                 title: 'REPLACEMENT FOR 1 MALE',
                 statusText: 'STATUS: Applicants are still completing their requirements. 3 applicants, With Buffer, Deadline for Completion of Requirements: Nov 26 and Dec 1',
                 done: false,
+                startDate: seedDate,
+                endDate: '',
                 expanded: false,
                 note: '',
                 checklist: makeChecklist(false)
@@ -1806,6 +2190,8 @@
                 title: "BUFFER FOR MALE'S",
                 statusText: 'STATUS: Applicants are still completing their requirements',
                 done: false,
+                startDate: seedDate,
+                endDate: '',
                 expanded: false,
                 note: '',
                 checklist: makeChecklist(false)
@@ -1822,6 +2208,8 @@
                 title: 'DEPLOYMENT FOR 2 MALE & 1 FEMALE',
                 statusText: 'STATUS: Screening & orientation scheduling in progress',
                 done: false,
+                startDate: seedDate,
+                endDate: '',
                 expanded: false,
                 note: '',
                 checklist: makeChecklist(false)
@@ -1883,6 +2271,112 @@
             }
           ],
           activeStickyBoard: 'Main',
+          hrBarOpen: false,
+          activeHrTemplateTab: 'SMS',
+          hrTemplates: [
+            {
+              id: 'tpl_1',
+              category: 'SMS',
+              isFollowUp: false,
+              title: 'Interview Reminder SMS',
+              body: 'Hi [Name], reminder for your scheduled interview tomorrow at [Time] for [Branch]. Please bring 1 valid ID and updated resume. Reply YES to confirm.',
+              expanded: false
+            },
+            {
+              id: 'tpl_2',
+              category: 'SMS',
+              isFollowUp: true,
+              title: 'No-Response Follow-up SMS',
+              body: 'Hi [Name], following up on our earlier message regarding your application for [Branch]. Let us know your availability this week so we can reserve your slot.',
+              expanded: false
+            },
+            {
+              id: 'tpl_3',
+              category: 'Posting',
+              isFollowUp: false,
+              title: 'Urgent Store Deployment Hiring',
+              body: 'URGENT HIRING! Looking for dedicated Male & Female Store Crew for [Branch]. Fast processing, complete benefits, and immediate deployment. Message us your Full Name, Age, and Location to apply!',
+              expanded: false
+            },
+            {
+              id: 'tpl_4',
+              category: 'Email',
+              isFollowUp: false,
+              title: 'Interview Invitation Email',
+              body: 'Dear [Candidate Name],\n\nThank you for applying with us. We would like to invite you for an interview for the [Role] position at [Branch] on [Date] at [Time].\n\nPlease confirm your attendance by replying to this email.\n\nBest regards,\nHR Recruitment Team',
+              expanded: false
+            }
+          ],
+          activeHrInterviewTab: 'Structured interview',
+          hrInterviewCards: [
+            {
+              id: 'iv_1',
+              style: 'Structured interview',
+              title: 'Standard Store Crew Screening',
+              branch: 'General Branches',
+              date: getTodayLocalDateStr(),
+              checklist: [
+                { id: 'ivc_1', text: 'Verified willingness to work shifting schedules & weekends', checked: false },
+                { id: 'ivc_2', text: 'Confirmed commute time & proximity to assigned branch', checked: false },
+                { id: 'ivc_3', text: 'Checked completeness of basic government IDs / requirements', checked: false }
+              ],
+              note: 'Ensure applicant clearly explains previous customer-facing or team experience.'
+            },
+            {
+              id: 'iv_2',
+              style: 'Competency based recruitment',
+              title: 'Customer Handling & Reliability Rubric',
+              branch: 'General Branches',
+              date: getTodayLocalDateStr(),
+              checklist: [
+                { id: 'ivc_4', text: 'Gave a concrete example of handling a difficult customer calmly (STAR)', checked: false },
+                { id: 'ivc_5', text: 'Demonstrated accountability when a mistake happened at work/school', checked: false },
+                { id: 'ivc_6', text: 'Showed initiative in helping teammates during peak hours', checked: false }
+              ],
+              note: 'Look for specific past actions rather than hypothetical answers.'
+            }
+          ],
+          notebooks: [
+            {
+              id: 'nb_1',
+              title: 'MyBook',
+              color: 'purple',
+              currentPage: 1,
+              updatedAt: getTodayLocalDateStr(),
+              pages: {
+                1: {
+                  title: 'Recruitment Command Notes',
+                  content: 'Use this notebook for long-form recruitment playbooks, branch staffing memos, and interview notes. Each book holds up to 100 pages.',
+                  updatedAt: getTodayLocalDateStr()
+                }
+              }
+            },
+            {
+              id: 'nb_2',
+              title: 'HR Memos',
+              color: 'blue',
+              currentPage: 1,
+              updatedAt: getTodayLocalDateStr(),
+              pages: {}
+            },
+            {
+              id: 'nb_3',
+              title: 'Finance',
+              color: 'coral',
+              currentPage: 1,
+              updatedAt: getTodayLocalDateStr(),
+              pages: {}
+            },
+            {
+              id: 'nb_4',
+              title: 'Meeting',
+              color: 'green',
+              currentPage: 1,
+              updatedAt: getTodayLocalDateStr(),
+              pages: {}
+            }
+          ],
+          activeNotebookId: null,
           bgColor: '#EEF1FB',
           heroConfig: {
             customTitle: '',
@@ -1906,9 +2400,18 @@
         } else {
           merged.branches.forEach(function (br) {
             (br.tasks || []).forEach(function (tk) {
+              if (!tk.startDate) {
+                tk.startDate = tk.createdAt || getTodayLocalDateStr();
+              }
+              if (typeof tk.endDate !== 'string') {
+                tk.endDate = '';
+              }
               var oldSteps = Array.isArray(tk.checklist) ? tk.checklist : [];
               var backedOutStep = oldSteps.find(function (s) { return s && s.label === 'BACKED OUT'; });
               var isBackedOut = Boolean(backedOutStep && backedOutStep.done);
+              if ((tk.done || isBackedOut) && !tk.endDate) {
+                tk.endDate = getTodayLocalDateStr();
+              }
               var isUpdated = oldSteps.length === FIVE_STEP_TEMPLATE.length &&
                 FIVE_STEP_TEMPLATE.every(function (lbl, idx) {
                   return oldSteps[idx] && oldSteps[idx].label === lbl;
@@ -1975,6 +2478,13 @@
         if (!Array.isArray(merged.redZoneCases)) merged.redZoneCases = [];
         if (!merged.redZoneFilter) merged.redZoneFilter = 'all';
         if (!Array.isArray(merged.stickyNotes)) merged.stickyNotes = def.stickyNotes;
+        if (typeof merged.hrBarOpen !== 'boolean') merged.hrBarOpen = false;
+        if (!merged.activeHrTemplateTab) merged.activeHrTemplateTab = 'SMS';
+        if (!Array.isArray(merged.hrTemplates)) merged.hrTemplates = def.hrTemplates;
+        if (!merged.activeHrInterviewTab) merged.activeHrInterviewTab = 'Structured interview';
+        if (!Array.isArray(merged.hrInterviewCards)) merged.hrInterviewCards = def.hrInterviewCards;
+        if (!Array.isArray(merged.notebooks)) merged.notebooks = def.notebooks;
+        if (typeof merged.activeNotebookId === 'undefined') merged.activeNotebookId = null;
         merged.heroConfig = Object.assign({}, def.heroConfig, parsed.heroConfig ? parsed.heroConfig : {});
         return merged;
       }
@@ -1987,6 +2497,7 @@
       var pendingRedZoneProofData = '';
       var selectedRedZoneViolation = 'AWOL / No-Show';
       var editingRedZoneCaseId = null;
+      var selectedBookColorKey = 'purple';
 
       function saveState() {
         state.hasCustomState = true;
@@ -2289,6 +2800,49 @@
           leftLblEl.textContent = 'Case Resolution Rate';
           rightLblEl.textContent = resPct + '%';
           fillEl.style.width = resPct + '%';
+        } else if (state.activeView === 'hr_templates') {
+          var activeCat = state.activeHrTemplateTab || 'SMS';
+          var catCount = (state.hrTemplates || []).filter(function (t) { return t.category === activeCat; }).length;
+          var totalTpl = (state.hrTemplates || []).length;
+          kickerEl.textContent = 'HR COMMUNICATION HUB · ' + activeCat.toUpperCase();
+          titleEl.textContent = cfg.customTitle || 'Message & Follow-up Templates';
+          subtitleEl.textContent = 'Quick-copy SMS, job postings, emails, and applicant follow-up scripts.';
+          badgeEl.textContent = catCount + ' in ' + activeCat + ' · ' + totalTpl + ' total';
+          leftLblEl.textContent = 'Active Category (' + activeCat + ')';
+          rightLblEl.textContent = catCount + ' templates';
+          fillEl.style.width = totalTpl > 0 ? Math.round((catCount / totalTpl) * 100) + '%' : '0%';
+        } else if (state.activeView === 'hr_interviews') {
+          var activeStyle = state.activeHrInterviewTab || 'Structured interview';
+          var styleCards = (state.hrInterviewCards || []).filter(function (c) { return c.style === activeStyle; });
+          var totalChecks = 0;
+          var doneChecks = 0;
+          styleCards.forEach(function (c) {
+            (c.checklist || []).forEach(function (item) {
+              totalChecks += 1;
+              if (item.checked) doneChecks += 1;
+            });
+          });
+          var ivPct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+          kickerEl.textContent = 'HR INTERVIEW EVALUATION · ' + activeStyle.toUpperCase();
+          titleEl.textContent = cfg.customTitle || 'Interview Evaluation Rubrics';
+          subtitleEl.textContent = 'Verify candidate answers against structured checklists and interviewer notes.';
+          badgeEl.textContent = styleCards.length + ' cards';
+          leftLblEl.textContent = 'Checklist Criteria Verified (' + doneChecks + '/' + totalChecks + ')';
+          rightLblEl.textContent = ivPct + '%';
+          fillEl.style.width = ivPct + '%';
+        } else if (state.activeView === 'notebooks') {
+          var booksCount = (state.notebooks || []).length;
+          var totalPagesUsed = 0;
+          (state.notebooks || []).forEach(function (bk) {
+            totalPagesUsed += getBookUsedPageCount(bk);
+          });
+          kickerEl.textContent = 'LIBRARY ARCHIVE · UP TO 100 PAGES PER BOOK';
+          titleEl.textContent = cfg.customTitle || 'Library Notebooks';
+          subtitleEl.textContent = 'Tap any hardbound notebook on the shelf to read or write across 100 ruled pages.';
+          badgeEl.textContent = booksCount + ' books · ' + totalPagesUsed + ' pages written';
+          leftLblEl.textContent = 'Library Shelf Collection';
+          rightLblEl.textContent = booksCount + ' notebooks';
+          fillEl.style.width = booksCount > 0 ? '100%' : '0%';
         }
 
         document.querySelectorAll('.todo-filter-pill').forEach(function (btn) {
@@ -2306,9 +2860,12 @@
        * ===================================================================== */
       function setActiveView(viewName) {
         state.activeView = viewName;
+        if (viewName === 'hr_templates' || viewName === 'hr_interviews') {
+          state.hrBarOpen = true;
+        }
         saveState();
 
-        var views = ['todo', 'progression', 'liquidation', 'calendar', 'payslips', 'redzone', 'manual'];
+        var views = ['todo', 'progression', 'liquidation', 'calendar', 'payslips', 'redzone', 'manual', 'hr_templates', 'hr_interviews', 'notebooks'];
         views.forEach(function (v) {
           var sec = document.getElementById('view-' + v);
           if (sec) {
@@ -2316,6 +2873,23 @@
             else sec.classList.add('hidden');
           }
         });
+
+        var hrSubBar = document.getElementById('hr-sub-bar');
+        var hrToggleBtn = document.getElementById('hr-nav-toggle-btn');
+        if (hrSubBar) {
+          if (state.hrBarOpen) hrSubBar.classList.remove('hidden');
+          else hrSubBar.classList.add('hidden');
+        }
+        if (hrToggleBtn) {
+          hrToggleBtn.setAttribute('aria-expanded', state.hrBarOpen ? 'true' : 'false');
+          if (viewName === 'hr_templates' || viewName === 'hr_interviews') {
+            hrToggleBtn.className = 'inline-flex items-center justify-center h-9 px-2.5 rounded-full text-xs font-black tracking-tight bg-white text-[#5B5CE6] shadow-xs transition cursor-pointer shrink-0';
+          } else if (state.hrBarOpen) {
+            hrToggleBtn.className = 'inline-flex items-center justify-center h-9 px-2.5 rounded-full text-xs font-black tracking-tight bg-white/25 text-white border border-white/40 transition cursor-pointer shrink-0';
+          } else {
+            hrToggleBtn.className = 'inline-flex items-center justify-center h-9 px-2.5 rounded-full text-xs font-black tracking-tight bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer shrink-0';
+          }
+        }
 
         var tabsBar = document.getElementById('todo-list-tabs-bar');
         if (tabsBar) {
@@ -2325,12 +2899,28 @@
 
         var heroBoardEl = document.getElementById('hero-board');
         if (heroBoardEl) {
-          if (viewName === 'manual') heroBoardEl.classList.add('hidden');
+          if (viewName === 'manual' || viewName === 'notebooks') heroBoardEl.classList.add('hidden');
           else heroBoardEl.classList.remove('hidden');
         }
 
         document.querySelectorAll('.view-tab-btn').forEach(function (btn) {
           var target = btn.getAttribute('data-view-target');
+          if (target === 'hr_templates' || target === 'hr_interviews') {
+            if (target === viewName) {
+              btn.className = 'view-tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-[#5B5CE6] shadow-xs transition cursor-pointer';
+            } else {
+              btn.className = 'view-tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer';
+            }
+            return;
+          }
+          if (target === 'notebooks') {
+            if (viewName === 'notebooks') {
+              btn.className = 'view-tab-btn inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-[#5B5CE6] shadow-xs transition cursor-pointer';
+            } else {
+              btn.className = 'view-tab-btn inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-white/20 text-white transition cursor-pointer';
+            }
+            return;
+          }
           if (target === viewName) {
             if (target === 'redzone') {
               btn.className = 'view-tab-btn inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-extrabold bg-rose-600 text-white shadow-xs transition cursor-pointer shrink-0';
@@ -2355,6 +2945,9 @@
         if (viewName === 'calendar') renderCalendarView();
         if (viewName === 'payslips') renderPayslipsView();
         if (viewName === 'redzone') renderRedZoneView();
+        if (viewName === 'hr_templates') renderHrTemplatesView();
+        if (viewName === 'hr_interviews') renderHrInterviewsView();
+        if (viewName === 'notebooks') renderNotebooksView();
       }
 
       function renderTodoListTabs() {
@@ -2455,6 +3048,9 @@
             filteredTasks.forEach(function (task) {
               var stepDoneCount = (task.checklist || []).filter(function (s) { return Boolean(s.done); }).length;
               var stepTotalCount = (task.checklist || []).length || 6;
+              var isTaskBackedOut = (task.checklist || []).some(function (s) { return s && s.label === 'BACKED OUT' && s.done; });
+              var startBadge = task.startDate || task.createdAt || getTodayLocalDateStr();
+              var endBadge = task.endDate || '';
 
               html += '<div draggable="true" data-task-branch="' + escapeHtml(branch.id) + '" data-task-id="' + escapeHtml(task.id) + '" class="task-row rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 space-y-2.5 transition">';
               html += '  <div class="flex items-start justify-between gap-2">';
@@ -2462,8 +3058,14 @@
               html += '      <input type="checkbox" ' + (task.done ? 'checked' : '') + ' data-toggle-task-branch="' + escapeHtml(branch.id) + '" data-toggle-task-id="' + escapeHtml(task.id) + '" class="task-done-checkbox mt-1 w-4 h-4 rounded accent-[#5B5CE6] cursor-pointer" />';
               html += '      <div data-expand-task-branch="' + escapeHtml(branch.id) + '" data-expand-task-id="' + escapeHtml(task.id) + '" class="task-expand-trigger min-w-0 cursor-pointer">';
               html += '        <div class="flex flex-wrap items-center gap-2">';
-              html += '          <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ' + (task.done ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + (task.done ? 'DONE' : 'NOT DONE') + '</span>';
+              html += '          <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ' + (task.done ? 'bg-emerald-100 text-emerald-800' : (isTaskBackedOut ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')) + '">' + (task.done ? 'DONE' : (isTaskBackedOut ? 'BACKED OUT' : 'NOT DONE')) + '</span>';
               html += '          <span class="text-xs sm:text-sm font-extrabold text-slate-900 ' + (task.done ? 'line-through opacity-60' : '') + '">' + escapeHtml(task.title) + '</span>';
+              html += '        </div>';
+              html += '        <div class="flex flex-wrap items-center gap-1.5 mt-1">';
+              html += '          <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#5B5CE6] text-[10px] font-bold">Start: ' + escapeHtml(startBadge) + '</span>';
+              if (endBadge) {
+                html += '        <span class="px-2 py-0.5 rounded-md ' + (isTaskBackedOut ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800') + ' text-[10px] font-bold">End: ' + escapeHtml(endBadge) + '</span>';
+              }
               html += '        </div>';
               if (task.statusText) {
                 html += '        <p class="text-xs text-slate-600 mt-1 leading-relaxed">' + escapeHtml(task.statusText) + '</p>';
@@ -2521,6 +3123,12 @@
             var tk = (br.tasks || []).find(function (t) { return t.id === tId; });
             if (!tk) return;
             tk.done = cb.checked;
+            var isBackedOut = (tk.checklist || []).some(function (s) { return s && s.label === 'BACKED OUT' && s.done; });
+            if (tk.done || isBackedOut) {
+              if (!tk.endDate) tk.endDate = getTodayLocalDateStr();
+            } else {
+              tk.endDate = '';
+            }
             saveState();
             renderHeroBoard();
             renderTodoView();
@@ -2562,6 +3170,11 @@
                   other.disabled = cb.checked;
                 }
               });
+              if (cb.checked || tk.done) {
+                if (!tk.endDate) tk.endDate = getTodayLocalDateStr();
+              } else {
+                tk.endDate = '';
+              }
             } else {
               if (st.disabled) return;
               st.done = cb.checked;
@@ -3891,6 +4504,799 @@
         });
       }
 
+      /* =====================================================================
+       * VIEW 8: HR COMMUNICATION TEMPLATES (SMS | POSTING | EMAIL)
+       * ===================================================================== */
+      function renderHrTemplatesView() {
+        var tabs = ['SMS', 'Posting', 'Email'];
+        var activeTab = state.activeHrTemplateTab || 'SMS';
+        var tabsEl = document.getElementById('hr-template-tabs');
+        var gridEl = document.getElementById('hr-templates-grid');
+        if (!tabsEl || !gridEl) return;
+
+        tabsEl.innerHTML = tabs.map(function (tabName) {
+          var count = (state.hrTemplates || []).filter(function (t) { return t.category === tabName; }).length;
+          var isAct = tabName === activeTab;
+          return '<button type="button" data-hr-tpl-tab="' + tabName + '" class="hr-tpl-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (isAct ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') +
+            '">' + tabName + ' (' + count + ')</button>';
+        }).join('');
+
+        tabsEl.querySelectorAll('.hr-tpl-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeHrTemplateTab = btn.getAttribute('data-hr-tpl-tab') || 'SMS';
+            var catSel = document.getElementById('hr-tpl-category-select');
+            if (catSel) catSel.value = state.activeHrTemplateTab;
+            saveState();
+            renderHeroBoard();
+            renderHrTemplatesView();
+          });
+        });
+
+        var filtered = (state.hrTemplates || []).filter(function (t) { return t.category === activeTab; });
+        if (!filtered.length) {
+          gridEl.innerHTML = '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500">No templates in ' + escapeHtml(activeTab) + ' yet. Tap "+ | add template or follow-up template" above to create one.</div>';
+          return;
+        }
+
+        gridEl.innerHTML = filtered.map(function (tpl) {
+          var isExp = Boolean(tpl.expanded);
+          return '<div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs flex flex-col justify-between gap-3 transition">' +
+            '<div data-toggle-hr-tpl="' + escapeHtml(tpl.id) + '" class="hr-tpl-expand-trigger space-y-2 cursor-pointer select-none">' +
+            '  <div class="flex items-start justify-between gap-2">' +
+            '    <div class="space-y-1 min-w-0">' +
+            '      <div class="flex flex-wrap items-center gap-1.5">' +
+            '        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#5B5CE6] text-[10px] font-black uppercase">' + escapeHtml(tpl.category) + '</span>' +
+            (tpl.isFollowUp ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black uppercase">Follow-up</span>' : '') +
+            '      </div>' +
+            '      <h3 class="font-extrabold text-sm text-slate-900">' + escapeHtml(tpl.title) + '</h3>' +
+            '    </div>' +
+            '    <span class="text-xs font-black text-slate-400 shrink-0">' + (isExp ? '▾' : '▸') + '</span>' +
+            '  </div>' +
+            '  <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap ' + (isExp ? '' : 'line-clamp-2') + '">' + escapeHtml(tpl.body) + '</p>' +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">' +
+            '  <button type="button" data-toggle-hr-tpl="' + escapeHtml(tpl.id) + '" class="hr-tpl-expand-trigger text-[11px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer">' + (isExp ? 'Collapse' : 'Tap to expand') + '</button>' +
+            '  <div class="flex items-center gap-1.5">' +
+            '    <button type="button" data-edit-hr-tpl="' + escapeHtml(tpl.id) + '" class="edit-hr-tpl-btn px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] text-xs font-extrabold cursor-pointer">Edit</button>' +
+            '    <button type="button" data-copy-hr-tpl="' + escapeHtml(tpl.id) + '" class="copy-hr-tpl-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">Copy</button>' +
+            '    <button type="button" data-del-hr-tpl="' + escapeHtml(tpl.id) + '" class="del-hr-tpl-btn px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">✕</button>' +
+            '  </div>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+
+        gridEl.querySelectorAll('.hr-tpl-expand-trigger').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var id = el.getAttribute('data-toggle-hr-tpl');
+            var item = (state.hrTemplates || []).find(function (t) { return t.id === id; });
+            if (!item) return;
+            item.expanded = !Boolean(item.expanded);
+            saveState();
+            renderHrTemplatesView();
+          });
+        });
+
+        gridEl.querySelectorAll('.edit-hr-tpl-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var id = btn.getAttribute('data-edit-hr-tpl');
+            var item = (state.hrTemplates || []).find(function (t) { return t.id === id; });
+            if (!item) return;
+            document.getElementById('hr-tpl-edit-id-input').value = item.id;
+            document.getElementById('hr-tpl-form-heading').textContent = 'Edit Communication Template';
+            document.getElementById('submit-hr-template-btn').textContent = 'Update Template';
+            document.getElementById('hr-tpl-title-input').value = item.title || '';
+            document.getElementById('hr-tpl-category-select').value = item.category || 'SMS';
+            document.getElementById('hr-tpl-followup-cb').checked = Boolean(item.isFollowUp);
+            document.getElementById('hr-tpl-body-input').value = item.body || '';
+            var formEl = document.getElementById('add-hr-template-form');
+            formEl.classList.remove('hidden');
+            formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        gridEl.querySelectorAll('.copy-hr-tpl-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var id = btn.getAttribute('data-copy-hr-tpl');
+            var item = (state.hrTemplates || []).find(function (t) { return t.id === id; });
+            if (item) copyTextFallback(item.body, 'Copied "' + item.title + '"');
+          });
+        });
+
+        gridEl.querySelectorAll('.del-hr-tpl-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var id = btn.getAttribute('data-del-hr-tpl');
+            state.hrTemplates = (state.hrTemplates || []).filter(function (t) { return t.id !== id; });
+            saveState();
+            renderHeroBoard();
+            renderHrTemplatesView();
+            showToast('Template removed');
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 9: INTERVIEW EVALUATION (STRUCTURED | COMPETENCY-BASED)
+       * ===================================================================== */
+      function addDraftInterviewChecklistRow(defaultText) {
+        var container = document.getElementById('iv-checklist-draft-rows');
+        if (!container) return;
+        var row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = '<input type="text" value="' + escapeHtml(defaultText || '') + '" placeholder="Question or criteria to verify..." class="iv-draft-check-input flex-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs" />' +
+          '<button type="button" class="iv-remove-draft-row-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>';
+        row.querySelector('.iv-remove-draft-row-btn').addEventListener('click', function () {
+          row.remove();
+        });
+        container.appendChild(row);
+      }
+
+      function renderHrInterviewsView() {
+        var styles = ['Structured interview', 'Competency based recruitment'];
+        var activeStyle = state.activeHrInterviewTab || 'Structured interview';
+        var tabsEl = document.getElementById('hr-interview-tabs');
+        var listEl = document.getElementById('hr-interviews-container');
+        if (!tabsEl || !listEl) return;
+
+        tabsEl.innerHTML = styles.map(function (st) {
+          var count = (state.hrInterviewCards || []).filter(function (c) { return c.style === st; }).length;
+          var isAct = st === activeStyle;
+          return '<button type="button" data-hr-iv-tab="' + escapeHtml(st) + '" class="hr-iv-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ' +
+            (isAct ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') +
+            '">' + escapeHtml(st) + ' (' + count + ')</button>';
+        }).join('');
+
+        tabsEl.querySelectorAll('.hr-iv-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeHrInterviewTab = btn.getAttribute('data-hr-iv-tab') || 'Structured interview';
+            var styleSel = document.getElementById('iv-style-select');
+            if (styleSel) styleSel.value = state.activeHrInterviewTab;
+            saveState();
+            renderHeroBoard();
+            renderHrInterviewsView();
+          });
+        });
+
+        var filtered = (state.hrInterviewCards || []).filter(function (c) { return c.style === activeStyle; });
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-500">No evaluation cards in ' + escapeHtml(activeStyle) + ' yet. Tap "+ Add Card" above to build one.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (card) {
+          var checks = Array.isArray(card.checklist) ? card.checklist : [];
+          var checkedCount = checks.filter(function (x) { return Boolean(x.checked); }).length;
+
+          var html = '<div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xs">';
+          html += '  <div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-slate-100">';
+          html += '    <div>';
+          html += '      <div class="flex flex-wrap items-center gap-2">';
+          html += '        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#5B5CE6] text-[10px] font-black uppercase">' + escapeHtml(card.style) + '</span>';
+          if (card.branch) {
+            html += '      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold">' + escapeHtml(card.branch) + '</span>';
+          }
+          html += '        <span class="text-[11px] font-bold text-emerald-700">' + checkedCount + '/' + checks.length + ' verified</span>';
+          html += '      </div>';
+          html += '      <h3 class="font-black text-base text-slate-900 mt-1">' + escapeHtml(card.title) + '</h3>';
+          html += '    </div>';
+          html += '    <div class="flex items-center gap-1.5">';
+          html += '      <button type="button" data-edit-iv-card="' + escapeHtml(card.id) + '" class="edit-iv-card-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[#5B5CE6] text-xs font-extrabold cursor-pointer">Edit</button>';
+          html += '      <button type="button" data-copy-iv-card="' + escapeHtml(card.id) + '" class="copy-iv-card-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Copy</button>';
+          html += '      <button type="button" data-del-iv-card="' + escapeHtml(card.id) + '" class="del-iv-card-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Remove</button>';
+          html += '    </div>';
+          html += '  </div>';
+
+          /* 1. CHECKLIST FIRST */
+          html += '  <div class="space-y-2">';
+          html += '    <div class="flex items-center justify-between">';
+          html += '      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Evaluation Checklist</p>';
+          html += '      <button type="button" data-add-iv-item="' + escapeHtml(card.id) + '" class="add-iv-item-inline-btn text-[11px] font-extrabold text-[#5B5CE6] hover:underline cursor-pointer">+ Add checklist item</button>';
+          html += '    </div>';
+          if (!checks.length) {
+            html += '    <p class="text-xs text-slate-400 italic">No checklist criteria added yet.</p>';
+          } else {
+            html += '    <div class="space-y-1.5">';
+            checks.forEach(function (chk) {
+              html += '    <label class="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50/40 border border-slate-200/70 text-xs sm:text-sm cursor-pointer">';
+              html += '      <input type="checkbox" ' + (chk.checked ? 'checked' : '') + ' data-iv-card="' + escapeHtml(card.id) + '" data-iv-chk="' + escapeHtml(chk.id) + '" class="iv-card-chk-cb mt-0.5 w-4 h-4 rounded accent-[#5B5CE6] cursor-pointer" />';
+              html += '      <span class="flex-1 font-semibold ' + (chk.checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(chk.text) + '</span>';
+              html += '    </label>';
+            });
+            html += '    </div>';
+          }
+          html += '  </div>';
+
+          /* 2. NOTE SECOND */
+          html += '  <div class="pt-2 border-t border-slate-100 space-y-1">';
+          html += '    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Interviewer Note</label>';
+          html += '    <textarea rows="2" data-iv-note-card="' + escapeHtml(card.id) + '" placeholder="Add evaluation notes or observations..." class="iv-card-note-ta w-full px-3 py-2 rounded-xl border border-amber-200/80 bg-amber-50/40 focus:bg-white focus:border-[#5B5CE6] focus:outline-none text-xs text-slate-800">' + escapeHtml(card.note || '') + '</textarea>';
+          html += '  </div>';
+
+          html += '</div>';
+          return html;
+        }).join('');
+
+        listEl.querySelectorAll('.iv-card-chk-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var cardId = cb.getAttribute('data-iv-card');
+            var chkId = cb.getAttribute('data-iv-chk');
+            var card = (state.hrInterviewCards || []).find(function (c) { return c.id === cardId; });
+            var chk = card ? (card.checklist || []).find(function (x) { return x.id === chkId; }) : null;
+            if (!chk) return;
+            chk.checked = cb.checked;
+            saveState();
+            renderHeroBoard();
+            renderHrInterviewsView();
+          });
+        });
+
+        listEl.querySelectorAll('.add-iv-item-inline-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cardId = btn.getAttribute('data-add-iv-item');
+            var card = (state.hrInterviewCards || []).find(function (c) { return c.id === cardId; });
+            if (!card) return;
+            card.checklist = card.checklist || [];
+            card.checklist.push({
+              id: 'ivc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              text: 'New evaluation criterion',
+              checked: false
+            });
+            saveState();
+            renderHeroBoard();
+            renderHrInterviewsView();
+          });
+        });
+
+        listEl.querySelectorAll('.iv-card-note-ta').forEach(function (ta) {
+          ta.addEventListener('input', function () {
+            var cardId = ta.getAttribute('data-iv-note-card');
+            var card = (state.hrInterviewCards || []).find(function (c) { return c.id === cardId; });
+            if (!card) return;
+            card.note = ta.value;
+            saveState();
+          });
+        });
+
+        listEl.querySelectorAll('.edit-iv-card-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cardId = btn.getAttribute('data-edit-iv-card');
+            var card = (state.hrInterviewCards || []).find(function (c) { return c.id === cardId; });
+            if (!card) return;
+            document.getElementById('iv-edit-id-input').value = card.id;
+            document.getElementById('iv-form-heading').textContent = 'Edit Evaluation Card';
+            document.getElementById('submit-interview-card-btn').textContent = 'Update Evaluation Card';
+            document.getElementById('iv-candidate-input').value = card.title || '';
+            document.getElementById('iv-branch-input').value = card.branch || '';
+            document.getElementById('iv-style-select').value = card.style || 'Structured interview';
+
+            var draftRows = document.getElementById('iv-checklist-draft-rows');
+            draftRows.innerHTML = '';
+            document.getElementById('iv-checklist-builder-box').classList.remove('hidden');
+            var items = Array.isArray(card.checklist) ? card.checklist : [];
+            if (items.length === 0) {
+              addDraftInterviewChecklistRow('');
+            } else {
+              items.forEach(function (chk) {
+                addDraftInterviewChecklistRow(chk.text || '');
+              });
+            }
+
+            var noteBox = document.getElementById('iv-note-builder-box');
+            var noteInput = document.getElementById('iv-note-draft-input');
+            if (card.note) {
+              noteInput.value = card.note;
+              noteBox.classList.remove('hidden');
+            } else {
+              noteInput.value = '';
+              noteBox.classList.add('hidden');
+            }
+
+            var formEl = document.getElementById('add-interview-card-form');
+            formEl.classList.remove('hidden');
+            formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        listEl.querySelectorAll('.copy-iv-card-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cardId = btn.getAttribute('data-copy-iv-card');
+            var card = (state.hrInterviewCards || []).find(function (c) { return c.id === cardId; });
+            if (!card) return;
+            var lines = [
+              'INTERVIEW EVALUATION (' + card.style.toUpperCase() + ')',
+              'Title: ' + card.title + (card.branch ? ' (' + card.branch + ')' : ''),
+              '\nChecklist:'
+            ];
+            (card.checklist || []).forEach(function (ch) {
+              lines.push('- [' + (ch.checked ? 'PASS' : 'PENDING') + '] ' + ch.text);
+            });
+            if (card.note) lines.push('\nNote:\n' + card.note);
+            copyTextFallback(lines.join('\n'), 'Copied evaluation card');
+          });
+        });
+
+        listEl.querySelectorAll('.del-iv-card-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cardId = btn.getAttribute('data-del-iv-card');
+            state.hrInterviewCards = (state.hrInterviewCards || []).filter(function (c) { return c.id !== cardId; });
+            saveState();
+            renderHeroBoard();
+            renderHrInterviewsView();
+            showToast('Evaluation card removed');
+          });
+        });
+      }
+
+      /* =====================================================================
+       * VIEW 10: LIBRARY NOTEBOOKS (BOOKSHELF + 1-100 PAGE EDITOR)
+       * ===================================================================== */
+      function getBookColorHex(colorKey) {
+        var found = BOOK_COVER_COLORS.find(function (c) { return c.key === colorKey; });
+        return found ? found.hex : '#8B5CF6';
+      }
+
+      function getBookUsedPageCount(book) {
+        if (!book || !book.pages || typeof book.pages !== 'object') return 0;
+        return Object.keys(book.pages).filter(function (pNum) {
+          var pg = book.pages[pNum];
+          return pg && ((pg.title && pg.title.trim()) || (pg.content && pg.content.trim()));
+        }).length;
+      }
+
+      function renderBookColorPicker() {
+        var grid = document.getElementById('book-color-picker-grid');
+        if (!grid) return;
+        grid.innerHTML = BOOK_COVER_COLORS.map(function (c) {
+          var active = selectedBookColorKey === c.key;
+          return '<button type="button" data-book-color="' + c.key + '" class="book-color-opt-btn flex items-center gap-2 p-2 rounded-xl border text-left text-xs font-extrabold cursor-pointer ' +
+            (active ? 'border-slate-900 bg-slate-100 ring-2 ring-slate-900/20' : 'border-slate-200 hover:bg-slate-50') +
+            '">' +
+            '<span class="w-4 h-4 rounded-full shrink-0 border border-black/15" style="background-color:' + c.hex + ';"></span>' +
+            '<span class="truncate text-slate-800">' + escapeHtml(c.name) + '</span>' +
+            '</button>';
+        }).join('');
+
+        grid.querySelectorAll('.book-color-opt-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedBookColorKey = btn.getAttribute('data-book-color') || 'purple';
+            renderBookColorPicker();
+          });
+        });
+      }
+
+      function openBookModal(existingBook) {
+        renderBookColorPicker();
+        var delBtn = document.getElementById('delete-book-btn');
+        if (existingBook) {
+          document.getElementById('book-modal-heading').textContent = 'Edit Library Book';
+          document.getElementById('book-edit-id-input').value = existingBook.id;
+          document.getElementById('book-title-input').value = existingBook.title || '';
+          selectedBookColorKey = existingBook.color || 'purple';
+          renderBookColorPicker();
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('book-modal-heading').textContent = 'New Library Book';
+          document.getElementById('book-edit-id-input').value = '';
+          document.getElementById('book-title-input').value = '';
+          selectedBookColorKey = 'purple';
+          renderBookColorPicker();
+          delBtn.classList.add('hidden');
+        }
+        openModal('book-modal');
+      }
+
+      function renderNotebooksView() {
+        var shelfPanel = document.getElementById('notebooks-shelf-panel');
+        var editorPanel = document.getElementById('notebook-editor-panel');
+        if (!shelfPanel || !editorPanel) return;
+
+        var books = state.notebooks || [];
+        var activeBook = state.activeNotebookId
+          ? books.find(function (b) { return b.id === state.activeNotebookId; })
+          : null;
+
+        if (activeBook) {
+          shelfPanel.classList.add('hidden');
+          editorPanel.classList.remove('hidden');
+          renderNotebookPageEditor(activeBook);
+          return;
+        }
+
+        editorPanel.classList.add('hidden');
+        shelfPanel.classList.remove('hidden');
+
+        var badgeEl = document.getElementById('notebooks-total-badge');
+        if (badgeEl) badgeEl.textContent = books.length + (books.length === 1 ? ' book' : ' books');
+
+        var shelfContainer = document.getElementById('notebooks-shelf-container');
+        if (!books.length) {
+          shelfContainer.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-2"><p class="text-sm font-extrabold text-slate-700">Your bookshelf is empty</p><p class="text-xs text-slate-500">Tap "+ New Book" or the green "+" button to create your first 100-page notebook.</p></div>';
+          return;
+        }
+
+        /* Group books into rows of 2 (on mobile) / 4 (on desktop) sitting on shelf ledges */
+        var perShelf = window.innerWidth >= 768 ? 4 : 2;
+        var shelvesHtml = '';
+        for (var i = 0; i < books.length; i += perShelf) {
+          var rowBooks = books.slice(i, i + perShelf);
+          shelvesHtml += '<div class="library-shelf-row rounded-2xl px-4 pt-5 pb-4">';
+          shelvesHtml += '  <div class="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7 justify-items-center">';
+          rowBooks.forEach(function (bk) {
+            var bgHex = getBookColorHex(bk.color);
+            var usedPages = getBookUsedPageCount(bk);
+            shelvesHtml += '<button type="button" data-open-book-id="' + escapeHtml(bk.id) + '" class="open-book-card-btn hardbound-book w-32 sm:w-36 h-44 sm:h-48 p-4 pl-6 flex flex-col justify-between text-left text-white cursor-pointer select-none overflow-hidden" style="background-color:' + bgHex + ';">';
+            shelvesHtml += '  <div class="w-full flex justify-end">';
+            shelvesHtml += '    <span class="px-1.5 py-0.5 rounded bg-black/20 text-[9px] font-black tracking-wider">' + usedPages + '/100p</span>';
+            shelvesHtml += '  </div>';
+            shelvesHtml += '  <div class="my-auto pr-1">';
+            shelvesHtml += '    <p class="font-extrabold text-sm sm:text-base leading-snug drop-shadow-xs line-clamp-3">' + escapeHtml(bk.title) + '</p>';
+            shelvesHtml += '  </div>';
+            shelvesHtml += '  <div class="w-full flex items-center justify-between text-[10px] font-bold text-white/80">';
+            shelvesHtml += '    <span>Pg ' + (bk.currentPage || 1) + '</span>';
+            shelvesHtml += '    <span>Open →</span>';
+            shelvesHtml += '  </div>';
+            shelvesHtml += '</button>';
+          });
+          shelvesHtml += '  </div>';
+          shelvesHtml += '</div>';
+        }
+
+        shelfContainer.innerHTML = shelvesHtml;
+
+        shelfContainer.querySelectorAll('.open-book-card-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeNotebookId = btn.getAttribute('data-open-book-id');
+            saveState();
+            renderNotebooksView();
+          });
+        });
+      }
+
+      function renderNotebookPageEditor(book) {
+        var pageNum = Math.max(1, Math.min(100, Number(book.currentPage) || 1));
+        book.currentPage = pageNum;
+        if (!book.pages || typeof book.pages !== 'object') book.pages = {};
+
+        var topbar = document.getElementById('nb-editor-topbar');
+        if (topbar) topbar.style.backgroundColor = getBookColorHex(book.color);
+
+        document.getElementById('nb-active-book-title').textContent = book.title || 'Notebook';
+        var usedCount = getBookUsedPageCount(book);
+        document.getElementById('nb-active-book-meta').textContent = 'Page ' + pageNum + ' of 100 · ' + usedCount + ' pages written · Auto-saved offline';
+        document.getElementById('nb-page-indicator-pill').textContent = 'Page ' + pageNum + ' / 100';
+
+        var pageSelect = document.getElementById('nb-page-select');
+        if (pageSelect) {
+          var opts = '';
+          for (var p = 1; p <= 100; p++) {
+            var pgObj = book.pages[p];
+            var hasContent = pgObj && ((pgObj.title && pgObj.title.trim()) || (pgObj.content && pgObj.content.trim()));
+            var label = 'Page ' + p + (pgObj && pgObj.title ? ' — ' + pgObj.title.slice(0, 22) : (hasContent ? ' •' : ''));
+            opts += '<option value="' + p + '" ' + (p === pageNum ? 'selected' : '') + '>' + escapeHtml(label) + '</option>';
+          }
+          pageSelect.innerHTML = opts;
+        }
+
+        var currentPgData = book.pages[pageNum] || { title: '', content: '' };
+        document.getElementById('nb-page-title-input').value = currentPgData.title || '';
+        document.getElementById('nb-page-content-textarea').value = currentPgData.content || '';
+      }
+
+      /* =====================================================================
+       * MONTHLY MULTI-TAB EXCEL (.XLSX) REPORT GENERATOR
+       * ===================================================================== */
+      function collectAvailableReportMonths() {
+        var monthSet = {};
+        var today = new Date();
+        for (var offset = 0; offset < 6; offset++) {
+          var dt = new Date(today.getFullYear(), today.getMonth() - offset, 1);
+          monthSet[dt.getFullYear() + '-' + pad2(dt.getMonth() + 1)] = true;
+        }
+
+        function addDateStr(dStr) {
+          if (typeof dStr === 'string' && /^\d{4}-\d{2}/.test(dStr.trim())) {
+            monthSet[dStr.trim().slice(0, 7)] = true;
+          }
+        }
+
+        (state.branches || []).forEach(function (br) {
+          (br.tasks || []).forEach(function (tk) {
+            addDateStr(tk.startDate || tk.createdAt);
+            addDateStr(tk.endDate);
+          });
+        });
+        (state.candidates || []).forEach(function (c) {
+          addDateStr(c.enteredDate);
+          addDateStr(c.deadline);
+          addDateStr(c.deployedDate);
+        });
+        (state.hrInterviewCards || []).forEach(function (iv) { addDateStr(iv.date); });
+        Object.keys((state.calendar && state.calendar.entriesByDate) || {}).forEach(addDateStr);
+        Object.keys((state.calendar && state.calendar.attendanceByDate) || {}).forEach(addDateStr);
+        (state.payslips || []).forEach(function (ps) { addDateStr(ps.createdAt); });
+        ((state.liquidation && state.liquidation.cutoffs) || []).forEach(function (co) {
+          (co.expenses || []).forEach(function (ex) { addDateStr(ex.date); });
+        });
+        (state.redZoneCases || []).forEach(function (rz) { addDateStr(rz.incidentDate); });
+        (state.notebooks || []).forEach(function (nb) {
+          addDateStr(nb.updatedAt);
+          Object.keys(nb.pages || {}).forEach(function (pKey) {
+            addDateStr(nb.pages[pKey] && nb.pages[pKey].updatedAt);
+          });
+        });
+
+        return Object.keys(monthSet).sort().reverse();
+      }
+
+      function formatMonthLabel(ym) {
+        if (!ym || ym === 'ALL') return 'All Months (Complete Workspace)';
+        var parts = ym.split('-');
+        var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var mIdx = (parseInt(parts[1], 10) || 1) - 1;
+        return (monthNames[mIdx] || parts[1]) + ' ' + parts[0] + ' (' + ym + ')';
+      }
+
+      function matchesMonthFilter(dateStr, ymFilter) {
+        if (!ymFilter || ymFilter === 'ALL') return true;
+        if (!dateStr || typeof dateStr !== 'string') return false;
+        return dateStr.trim().indexOf(ymFilter) === 0;
+      }
+
+      function buildFilteredWorkbookDatasets(ymFilter) {
+        var todayStr = getTodayLocalDateStr();
+
+        var todoRows = [];
+        (state.branches || []).forEach(function (br) {
+          (br.tasks || []).forEach(function (tk) {
+            var startDate = tk.startDate || tk.createdAt || todayStr;
+            var endDate = tk.endDate || '';
+            if (!matchesMonthFilter(startDate, ymFilter) && !matchesMonthFilter(endDate, ymFilter)) return;
+            var doneSteps = (tk.checklist || []).filter(function (s) { return s.done; }).map(function (s) { return s.label; }).join(', ');
+            var isBackedOut = (tk.checklist || []).some(function (s) { return s && s.label === 'BACKED OUT' && s.done; });
+            todoRows.push({
+              Start_Date: startDate,
+              End_Date: endDate,
+              Branch: br.name || '',
+              Task: tk.title || '',
+              Status: tk.done ? 'DONE' : (isBackedOut ? 'BACKED OUT' : 'NOT DONE'),
+              Checklist_Completed: doneSteps || 'None',
+              Status_Note: tk.statusText || '',
+              Notes: tk.note || ''
+            });
+          });
+        });
+
+        var progRows = (state.candidates || []).filter(function (c) {
+          return matchesMonthFilter(c.enteredDate || todayStr, ymFilter) ||
+            matchesMonthFilter(c.deadline || '', ymFilter) ||
+            matchesMonthFilter(c.deployedDate || '', ymFilter);
+        }).map(function (c) {
+          var steps = normalizeCandidateSteps(c);
+          var completedStages = CANDIDATE_PROGRESSION_STEPS.filter(function (_, idx) { return steps[idx]; }).join(', ');
+          return {
+            Started_Date: c.enteredDate || '',
+            Candidate_Name: c.name || '',
+            Target_Branch: c.branch || '',
+            Deadline: c.deadline || '',
+            Status: c.backedOut ? 'BACKED OUT' : (c.deployed ? 'DEPLOYED' : 'IN PROGRESS'),
+            Deployed_Date: c.deployedDate || '',
+            Completed_Stages: completedStages || 'None'
+          };
+        });
+
+        var interviewRows = (state.hrInterviewCards || []).filter(function (iv) {
+          return matchesMonthFilter(iv.date || todayStr, ymFilter);
+        }).map(function (iv) {
+          var checks = iv.checklist || [];
+          var passed = checks.filter(function (x) { return x.checked; }).length;
+          return {
+            Date: iv.date || todayStr,
+            Interview_Style: iv.style || '',
+            Candidate_Or_Guide: iv.title || '',
+            Branch_Role: iv.branch || '',
+            Criteria_Passed: passed + ' / ' + checks.length,
+            Checklist_Details: checks.map(function (x) { return (x.checked ? '[PASS] ' : '[PENDING] ') + x.text; }).join(' | '),
+            Interviewer_Notes: iv.note || ''
+          };
+        });
+
+        var calRows = [];
+        var allCalDates = {};
+        Object.keys((state.calendar && state.calendar.entriesByDate) || {}).forEach(function (d) { allCalDates[d] = true; });
+        Object.keys((state.calendar && state.calendar.attendanceByDate) || {}).forEach(function (d) { allCalDates[d] = true; });
+        Object.keys(allCalDates).sort().forEach(function (dKey) {
+          if (!matchesMonthFilter(dKey, ymFilter)) return;
+          var events = (state.calendar.entriesByDate && state.calendar.entriesByDate[dKey]) || [];
+          var shifts = getAttendanceDayLogs(dKey);
+          var hrs = getAttendanceDayHours(dKey);
+          calRows.push({
+            Date: dKey,
+            Events_And_Tags: events.map(function (e) { return e.label; }).join(', ') || 'None',
+            DTR_Shifts: shifts.map(function (s) { return (s.location || 'In House') + ' (' + (s.timeIn || '') + '-' + (s.timeOut || 'Open') + ')'; }).join('; ') || 'None',
+            Total_Hours: Number(hrs.toFixed(2))
+          });
+        });
+
+        var payslipRows = (state.payslips || []).filter(function (ps) {
+          return matchesMonthFilter(ps.createdAt || todayStr, ymFilter);
+        }).map(function (ps) {
+          return {
+            Logged_Date: ps.createdAt || '',
+            Employee_Name: ps.employeeName || '',
+            Location: ps.location || '',
+            Cutoff_Period: ps.cutoffPeriod || '',
+            Payout_Period: ps.payoutPeriod || '',
+            Gross_Earnings: Number(ps.grossEarnings) || 0,
+            Total_Deductions: Number(ps.totalDeductions) || 0,
+            Net_Pay: Number(ps.netPay) || 0,
+            Notes: ps.notes || ''
+          };
+        });
+
+        var liqRows = [];
+        ((state.liquidation && state.liquidation.cutoffs) || []).forEach(function (co) {
+          (co.expenses || []).forEach(function (ex) {
+            var exDate = ex.date || todayStr;
+            if (!matchesMonthFilter(exDate, ymFilter)) return;
+            liqRows.push({
+              Date: exDate,
+              Cutoff_Label: co.label || '',
+              Expense_Description: ex.desc || '',
+              Receipt_OR: ex.receipt || '',
+              Amount: Number(ex.amount) || 0
+            });
+          });
+        });
+
+        var rzRows = (state.redZoneCases || []).filter(function (rz) {
+          return matchesMonthFilter(rz.incidentDate || todayStr, ymFilter);
+        }).map(function (rz) {
+          return {
+            Incident_Date: rz.incidentDate || '',
+            Employee_Name: rz.employeeName || '',
+            Branch: rz.branch || '',
+            Violation_Type: rz.violationType || '',
+            Escalation_Stage: rz.stage || '',
+            Incident_Notes: rz.notes || ''
+          };
+        });
+
+        var nbRows = [];
+        (state.notebooks || []).forEach(function (nb) {
+          Object.keys(nb.pages || {}).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (pNum) {
+            var pg = nb.pages[pNum];
+            if (!pg || (!pg.title && !pg.content)) return;
+            var pgDate = pg.updatedAt || nb.updatedAt || todayStr;
+            if (!matchesMonthFilter(pgDate, ymFilter)) return;
+            nbRows.push({
+              Updated_Date: pgDate,
+              Book_Title: nb.title || '',
+              Page_Number: Number(pNum),
+              Page_Heading: pg.title || '',
+              Content: pg.content || ''
+            });
+          });
+        });
+
+        var summaryRows = [
+          { Metric: 'Report Period', Value: formatMonthLabel(ymFilter) },
+          { Metric: 'Generated On', Value: todayStr },
+          { Metric: 'To-Do Branch Tasks', Value: todoRows.length },
+          { Metric: 'Candidate Progression Records', Value: progRows.length },
+          { Metric: 'Interview Evaluations', Value: interviewRows.length },
+          { Metric: 'Calendar & DTR Days Logged', Value: calRows.length },
+          { Metric: 'Payslips Logged', Value: payslipRows.length },
+          { Metric: 'Liquidation Expenses', Value: liqRows.length },
+          { Metric: 'Red Zone Cases', Value: rzRows.length },
+          { Metric: 'Library Notebook Pages', Value: nbRows.length }
+        ];
+
+        return {
+          Summary: summaryRows,
+          'To-Do Tasks': todoRows.length ? todoRows : [{ Info: 'No tasks recorded for this period' }],
+          'Progression Tracker': progRows.length ? progRows : [{ Info: 'No candidate records for this period' }],
+          'Interview Evaluations': interviewRows.length ? interviewRows : [{ Info: 'No interview cards for this period' }],
+          'Calendar & DTR': calRows.length ? calRows : [{ Info: 'No calendar or DTR logs for this period' }],
+          'Payslip Log': payslipRows.length ? payslipRows : [{ Info: 'No payslips logged for this period' }],
+          Liquidation: liqRows.length ? liqRows : [{ Info: 'No liquidation expenses for this period' }],
+          'Red Zone': rzRows.length ? rzRows : [{ Info: 'No Red Zone cases for this period' }],
+          'Library Notebooks': nbRows.length ? nbRows : [{ Info: 'No notebook pages written for this period' }]
+        };
+      }
+
+      function openExcelExportModal() {
+        var selectEl = document.getElementById('excel-month-select');
+        var months = collectAvailableReportMonths();
+        var optionsHtml = '<option value="ALL">All Months (Complete Workspace)</option>';
+        months.forEach(function (ym) {
+          optionsHtml += '<option value="' + ym + '">' + escapeHtml(formatMonthLabel(ym)) + '</option>';
+        });
+        selectEl.innerHTML = optionsHtml;
+        if (months.length > 0) {
+          selectEl.value = months[0];
+        }
+        updateExcelExportPreview();
+        openModal('excel-export-modal');
+      }
+
+      function updateExcelExportPreview() {
+        var selectEl = document.getElementById('excel-month-select');
+        var previewEl = document.getElementById('excel-preview-summary');
+        if (!selectEl || !previewEl) return;
+        var datasets = buildFilteredWorkbookDatasets(selectEl.value);
+        var summary = datasets.Summary.slice(2);
+        previewEl.innerHTML = '<p class="font-extrabold text-slate-800">Worksheets included in this .xlsx workbook:</p>' +
+          '<div class="grid grid-cols-2 gap-1.5 pt-1">' +
+          summary.map(function (row) {
+            return '<div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-white border border-slate-200/80">' +
+              '<span class="text-slate-600 truncate">' + escapeHtml(row.Metric) + '</span>' +
+              '<span class="font-black text-[#5B5CE6] ml-2">' + escapeHtml(row.Value) + '</span>' +
+              '</div>';
+          }).join('') +
+          '</div>';
+      }
+
+      function downloadMultiTabExcelWorkbook(ymFilter) {
+        var datasets = buildFilteredWorkbookDatasets(ymFilter);
+        var fileTag = ymFilter && ymFilter !== 'ALL' ? ymFilter : 'all-months';
+        var fileName = 'citron-hr-report-' + fileTag + '.xlsx';
+
+        if (window.XLSX && typeof window.XLSX.utils === 'object') {
+          try {
+            var wb = window.XLSX.utils.book_new();
+            Object.keys(datasets).forEach(function (sheetName) {
+              var ws = window.XLSX.utils.json_to_sheet(datasets[sheetName]);
+              window.XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+            });
+            window.XLSX.writeFile(wb, fileName);
+            closeModal('excel-export-modal');
+            showToast('Downloaded ' + fileName);
+            return;
+          } catch (xlsxErr) {
+            // Fall back to offline XML SpreadsheetML generator below
+          }
+        }
+
+        /* Offline XML SpreadsheetML multi-sheet fallback */
+        var xmlParts = [
+          '<?xml version="1.0"?>',
+          '<?mso-application progid="Excel.Sheet"?>',
+          '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+        ];
+        Object.keys(datasets).forEach(function (sheetName) {
+          var rows = datasets[sheetName];
+          var headers = rows.length ? Object.keys(rows[0]) : ['Info'];
+          xmlParts.push('<Worksheet ss:Name="' + escapeHtml(sheetName.slice(0, 31)) + '"><Table>');
+          xmlParts.push('<Row>' + headers.map(function (h) {
+            return '<Cell><Data ss:Type="String">' + escapeHtml(h) + '</Data></Cell>';
+          }).join('') + '</Row>');
+          rows.forEach(function (r) {
+            xmlParts.push('<Row>' + headers.map(function (h) {
+              var val = r[h];
+              var isNum = typeof val === 'number' && !isNaN(val);
+              return '<Cell><Data ss:Type="' + (isNum ? 'Number' : 'String') + '">' + escapeHtml(val == null ? '' : val) + '</Data></Cell>';
+            }).join('') + '</Row>');
+          });
+          xmlParts.push('</Table></Worksheet>');
+        });
+        xmlParts.push('</Workbook>');
+
+        var blob = new Blob([xmlParts.join('')], { type: 'application/vnd.ms-excel' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        closeModal('excel-export-modal');
+        showToast('Downloaded ' + fileName);
+      }
+
       function renderAll() {
         setActiveView(state.activeView || 'todo');
       }
@@ -4022,6 +5428,23 @@
         exportWorkspaceJson();
       });
 
+      document.getElementById('menu-export-excel-btn').addEventListener('click', function () {
+        closeHamburgerMenu();
+        openExcelExportModal();
+      });
+
+      document.getElementById('excel-month-select').addEventListener('change', updateExcelExportPreview);
+      document.getElementById('download-excel-report-btn').addEventListener('click', function () {
+        var ym = document.getElementById('excel-month-select').value || 'ALL';
+        downloadMultiTabExcelWorkbook(ym);
+      });
+
+      document.getElementById('menu-open-notebooks-btn').addEventListener('click', function () {
+        closeHamburgerMenu();
+        state.activeNotebookId = null;
+        setActiveView('notebooks');
+      });
+
       document.getElementById('menu-import-json-input').addEventListener('change', function (e) {
         var file = e.target.files && e.target.files[0];
         closeHamburgerMenu();
@@ -4043,12 +5466,327 @@
         });
       });
 
-      var manualBackBtn = document.getElementById('manual-back-to-app-btn');
-      if (manualBackBtn) {
-        manualBackBtn.addEventListener('click', function () {
-          setActiveView('todo');
+      var hrNavToggleBtn = document.getElementById('hr-nav-toggle-btn');
+      if (hrNavToggleBtn) {
+        hrNavToggleBtn.addEventListener('click', function () {
+          state.hrBarOpen = !Boolean(state.hrBarOpen);
+          saveState();
+          var hrSubBar = document.getElementById('hr-sub-bar');
+          if (hrSubBar) {
+            if (state.hrBarOpen) hrSubBar.classList.remove('hidden');
+            else hrSubBar.classList.add('hidden');
+          }
+          hrNavToggleBtn.setAttribute('aria-expanded', state.hrBarOpen ? 'true' : 'false');
         });
       }
+
+      /* HR Communication Templates Listeners */
+      document.getElementById('toggle-add-hr-template-btn').addEventListener('click', function () {
+        var form = document.getElementById('add-hr-template-form');
+        var editIdEl = document.getElementById('hr-tpl-edit-id-input');
+        var catSel = document.getElementById('hr-tpl-category-select');
+        if (!form.classList.contains('hidden') && !editIdEl.value) {
+          form.classList.add('hidden');
+          return;
+        }
+        editIdEl.value = '';
+        document.getElementById('hr-tpl-form-heading').textContent = 'New Communication Template';
+        document.getElementById('submit-hr-template-btn').textContent = 'Save Template';
+        form.reset();
+        if (catSel) catSel.value = state.activeHrTemplateTab || 'SMS';
+        form.classList.remove('hidden');
+      });
+
+      document.getElementById('cancel-add-hr-template-btn').addEventListener('click', function () {
+        document.getElementById('hr-tpl-edit-id-input').value = '';
+        document.getElementById('add-hr-template-form').classList.add('hidden');
+      });
+
+      document.getElementById('add-hr-template-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = String(document.getElementById('hr-tpl-edit-id-input').value || '').trim();
+        var title = String(document.getElementById('hr-tpl-title-input').value || '').trim();
+        var category = String(document.getElementById('hr-tpl-category-select').value || 'SMS');
+        var isFollowUp = Boolean(document.getElementById('hr-tpl-followup-cb').checked);
+        var body = String(document.getElementById('hr-tpl-body-input').value || '').trim();
+        if (!title || !body) return;
+
+        state.hrTemplates = state.hrTemplates || [];
+        if (editId) {
+          var existingTpl = state.hrTemplates.find(function (t) { return t.id === editId; });
+          if (existingTpl) {
+            existingTpl.title = title;
+            existingTpl.category = category;
+            existingTpl.isFollowUp = isFollowUp;
+            existingTpl.body = body;
+          }
+        } else {
+          state.hrTemplates.unshift({
+            id: 'tpl_' + Date.now(),
+            category: category,
+            isFollowUp: isFollowUp,
+            title: title,
+            body: body,
+            expanded: false
+          });
+        }
+        state.activeHrTemplateTab = category;
+        document.getElementById('hr-tpl-edit-id-input').value = '';
+        document.getElementById('add-hr-template-form').reset();
+        document.getElementById('add-hr-template-form').classList.add('hidden');
+        saveState();
+        renderHeroBoard();
+        renderHrTemplatesView();
+        showToast(editId ? 'Updated ' + category + ' template' : 'Saved ' + category + ' template');
+      });
+
+      /* HR Interview Evaluation Listeners */
+      document.getElementById('toggle-add-interview-card-btn').addEventListener('click', function () {
+        var form = document.getElementById('add-interview-card-form');
+        var editIdEl = document.getElementById('iv-edit-id-input');
+        var styleSel = document.getElementById('iv-style-select');
+        var draftRows = document.getElementById('iv-checklist-draft-rows');
+        if (!form.classList.contains('hidden') && !editIdEl.value) {
+          form.classList.add('hidden');
+          return;
+        }
+        editIdEl.value = '';
+        document.getElementById('iv-form-heading').textContent = 'New Evaluation Card';
+        document.getElementById('submit-interview-card-btn').textContent = 'Save Evaluation Card';
+        form.reset();
+        if (styleSel) styleSel.value = state.activeHrInterviewTab || 'Structured interview';
+        draftRows.innerHTML = '';
+        addDraftInterviewChecklistRow('');
+        document.getElementById('iv-note-builder-box').classList.add('hidden');
+        form.classList.remove('hidden');
+      });
+
+      document.getElementById('cancel-add-interview-card-btn').addEventListener('click', function () {
+        document.getElementById('iv-edit-id-input').value = '';
+        document.getElementById('add-interview-card-form').classList.add('hidden');
+      });
+
+      document.getElementById('iv-add-checklist-opt-btn').addEventListener('click', function () {
+        document.getElementById('iv-checklist-builder-box').classList.remove('hidden');
+        addDraftInterviewChecklistRow('');
+      });
+
+      document.getElementById('iv-append-check-row-btn').addEventListener('click', function () {
+        addDraftInterviewChecklistRow('');
+      });
+
+      document.getElementById('iv-add-note-opt-btn').addEventListener('click', function () {
+        var noteBox = document.getElementById('iv-note-builder-box');
+        noteBox.classList.remove('hidden');
+        document.getElementById('iv-note-draft-input').focus();
+      });
+
+      document.getElementById('iv-remove-note-box-btn').addEventListener('click', function () {
+        document.getElementById('iv-note-draft-input').value = '';
+        document.getElementById('iv-note-builder-box').classList.add('hidden');
+      });
+
+      document.getElementById('add-interview-card-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = String(document.getElementById('iv-edit-id-input').value || '').trim();
+        var title = String(document.getElementById('iv-candidate-input').value || '').trim();
+        var branch = String(document.getElementById('iv-branch-input').value || '').trim();
+        var style = String(document.getElementById('iv-style-select').value || 'Structured interview');
+        var noteVal = String(document.getElementById('iv-note-draft-input').value || '').trim();
+        if (!title) return;
+
+        state.hrInterviewCards = state.hrInterviewCards || [];
+        var existingCard = editId ? state.hrInterviewCards.find(function (c) { return c.id === editId; }) : null;
+        var prevChecks = existingCard && Array.isArray(existingCard.checklist) ? existingCard.checklist : [];
+
+        var checklistItems = [];
+        document.querySelectorAll('.iv-draft-check-input').forEach(function (inp, idx) {
+          var txt = String(inp.value || '').trim();
+          if (txt) {
+            var matchedPrev = prevChecks.find(function (p) { return p.text === txt; });
+            checklistItems.push({
+              id: matchedPrev ? matchedPrev.id : ('ivc_' + Date.now() + '_' + idx),
+              text: txt,
+              checked: matchedPrev ? Boolean(matchedPrev.checked) : false
+            });
+          }
+        });
+
+        if (existingCard) {
+          existingCard.style = style;
+          existingCard.title = title;
+          existingCard.branch = branch;
+          existingCard.checklist = checklistItems;
+          existingCard.note = noteVal;
+        } else {
+          state.hrInterviewCards.unshift({
+            id: 'iv_' + Date.now(),
+            style: style,
+            title: title,
+            branch: branch,
+            date: getTodayLocalDateStr(),
+            checklist: checklistItems,
+            note: noteVal
+          });
+        }
+        state.activeHrInterviewTab = style;
+
+        document.getElementById('iv-edit-id-input').value = '';
+        document.getElementById('add-interview-card-form').reset();
+        document.getElementById('iv-checklist-draft-rows').innerHTML = '';
+        document.getElementById('iv-note-builder-box').classList.add('hidden');
+        document.getElementById('add-interview-card-form').classList.add('hidden');
+        saveState();
+        renderHeroBoard();
+        renderHrInterviewsView();
+        showToast(existingCard ? 'Updated evaluation card' : 'Saved evaluation card');
+      });
+
+      /* Library Notebooks Listeners */
+      document.getElementById('open-new-book-modal-btn').addEventListener('click', function () {
+        openBookModal(null);
+      });
+
+      document.getElementById('fab-new-book-btn').addEventListener('click', function () {
+        openBookModal(null);
+      });
+
+      document.getElementById('book-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = String(document.getElementById('book-edit-id-input').value || '').trim();
+        var title = String(document.getElementById('book-title-input').value || '').trim();
+        if (!title) return;
+
+        state.notebooks = state.notebooks || [];
+        if (editId) {
+          var existingBk = state.notebooks.find(function (b) { return b.id === editId; });
+          if (existingBk) {
+            existingBk.title = title;
+            existingBk.color = selectedBookColorKey;
+            existingBk.updatedAt = getTodayLocalDateStr();
+          }
+        } else {
+          var newBk = {
+            id: 'nb_' + Date.now(),
+            title: title,
+            color: selectedBookColorKey,
+            currentPage: 1,
+            updatedAt: getTodayLocalDateStr(),
+            pages: {}
+          };
+          state.notebooks.push(newBk);
+          state.activeNotebookId = newBk.id;
+        }
+        saveState();
+        closeModal('book-modal');
+        renderNotebooksView();
+        showToast(editId ? 'Updated book' : 'Created "' + title + '"');
+      });
+
+      document.getElementById('delete-book-btn').addEventListener('click', function () {
+        var editId = String(document.getElementById('book-edit-id-input').value || '').trim();
+        if (!editId) return;
+        state.notebooks = (state.notebooks || []).filter(function (b) { return b.id !== editId; });
+        if (state.activeNotebookId === editId) state.activeNotebookId = null;
+        saveState();
+        closeModal('book-modal');
+        renderNotebooksView();
+        showToast('Deleted book');
+      });
+
+      document.getElementById('nb-back-to-shelf-btn').addEventListener('click', function () {
+        state.activeNotebookId = null;
+        saveState();
+        renderNotebooksView();
+      });
+
+      document.getElementById('nb-edit-book-meta-btn').addEventListener('click', function () {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (bk) openBookModal(bk);
+      });
+
+      document.getElementById('nb-page-select').addEventListener('change', function (e) {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        bk.currentPage = Math.max(1, Math.min(100, Number(e.target.value) || 1));
+        saveState();
+        renderNotebookPageEditor(bk);
+      });
+
+      document.getElementById('nb-prev-page-btn').addEventListener('click', function () {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        bk.currentPage = Math.max(1, (Number(bk.currentPage) || 1) - 1);
+        saveState();
+        renderNotebookPageEditor(bk);
+      });
+
+      document.getElementById('nb-next-page-btn').addEventListener('click', function () {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        bk.currentPage = Math.min(100, (Number(bk.currentPage) || 1) + 1);
+        saveState();
+        renderNotebookPageEditor(bk);
+      });
+
+      document.getElementById('nb-next-blank-page-btn').addEventListener('click', function () {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        bk.pages = bk.pages || {};
+        for (var p = 1; p <= 100; p++) {
+          var pg = bk.pages[p];
+          if (!pg || ((!pg.title || !pg.title.trim()) && (!pg.content || !pg.content.trim()))) {
+            bk.currentPage = p;
+            saveState();
+            renderNotebookPageEditor(bk);
+            showToast('Opened blank Page ' + p);
+            return;
+          }
+        }
+        showToast('All 100 pages in this book already have notes');
+      });
+
+      function persistActiveNotebookPage() {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        var pNum = Math.max(1, Math.min(100, Number(bk.currentPage) || 1));
+        bk.pages = bk.pages || {};
+        var tVal = String(document.getElementById('nb-page-title-input').value || '');
+        var cVal = String(document.getElementById('nb-page-content-textarea').value || '');
+        if (!tVal.trim() && !cVal.trim()) {
+          delete bk.pages[pNum];
+        } else {
+          bk.pages[pNum] = {
+            title: tVal,
+            content: cVal,
+            updatedAt: getTodayLocalDateStr()
+          };
+        }
+        bk.updatedAt = getTodayLocalDateStr();
+        saveState();
+        var usedCount = getBookUsedPageCount(bk);
+        document.getElementById('nb-active-book-meta').textContent = 'Page ' + pNum + ' of 100 · ' + usedCount + ' pages written · Auto-saved offline';
+      }
+
+      document.getElementById('nb-page-title-input').addEventListener('input', persistActiveNotebookPage);
+      document.getElementById('nb-page-content-textarea').addEventListener('input', persistActiveNotebookPage);
+
+      document.getElementById('nb-copy-page-btn').addEventListener('click', function () {
+        var bk = (state.notebooks || []).find(function (b) { return b.id === state.activeNotebookId; });
+        if (!bk) return;
+        var pNum = bk.currentPage || 1;
+        var title = document.getElementById('nb-page-title-input').value.trim();
+        var body = document.getElementById('nb-page-content-textarea').value;
+        var text = bk.title + ' — Page ' + pNum + (title ? ': ' + title : '') + '\n\n' + body;
+        copyTextFallback(text, 'Copied Page ' + pNum);
+      });
+
+      document.getElementById('nb-clear-page-btn').addEventListener('click', function () {
+        document.getElementById('nb-page-title-input').value = '';
+        document.getElementById('nb-page-content-textarea').value = '';
+        persistActiveNotebookPage();
+        showToast('Cleared current page');
+      });
 
       document.querySelectorAll('.todo-filter-pill').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -4152,6 +5890,7 @@
         var sText = String(document.getElementById('new-branch-status-input').value || '').trim();
         if (!bName || !tTitle) return;
 
+        var todayStr = getTodayLocalDateStr();
         state.branches.push({
           id: 'br_' + Date.now(),
           code: String(state.branches.length + 1).padStart(2, '0'),
@@ -4162,6 +5901,8 @@
               title: tTitle,
               statusText: sText,
               done: false,
+              startDate: todayStr,
+              endDate: '',
               expanded: false,
               note: '',
               checklist: makeChecklist(false)
@@ -4189,6 +5930,8 @@
           title: title,
           statusText: statusText,
           done: false,
+          startDate: getTodayLocalDateStr(),
+          endDate: '',
           expanded: false,
           note: '',
           checklist: makeChecklist(false)
