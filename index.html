@@ -112,7 +112,9 @@
           <div id="signInError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
 
           <button
+            id="signInSubmitBtn"
             type="submit"
+            onclick="handleSignInSubmit(event)"
             class="w-full px-4 py-3.5 rounded-xl bg-[#5b5ce6] hover:bg-indigo-600 text-white font-bold text-sm transition cursor-pointer shadow-sm"
           >
             Sign In to Workspace &rarr;
@@ -517,6 +519,12 @@
               <div id="progBar" class="h-full bg-[#bef264] transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="setProgressionFilter('not_done')" data-prog-filter="not_done" class="prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">Not Done</button>
+            <button type="button" onclick="setProgressionFilter('done')" data-prog-filter="done" class="prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">Done</button>
+            <button type="button" onclick="setProgressionFilter('all')" data-prog-filter="all" class="prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 cursor-pointer">All</button>
+          </div>
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
@@ -528,18 +536,25 @@
               type="text"
               required
               placeholder="Candidate name (e.g. Juan Dela Cruz)"
-              class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              class="sm:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
             />
             <input
               id="candBranchInput"
               type="text"
               required
               placeholder="Target branch (e.g. LANCASTER)"
-              class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              class="sm:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+            <input
+              id="candStartDateInput"
+              type="date"
+              title="Start Date"
+              class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
             />
             <input
               id="candDeadlineInput"
               type="date"
+              title="Target Deadline"
               class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
             />
             <button
@@ -1148,6 +1163,11 @@
         <input id="reqItemBranchId" type="hidden" />
         <input id="reqItemId" type="hidden" />
 
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">REQUEST HEADER / TITLE (OPTIONAL)</label>
+          <input id="reqItemTitleInput" type="text" placeholder="Auto-generated from Request &amp; Position if left blank" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">REQUEST</label>
@@ -1531,6 +1551,7 @@
           imageDataUrl: ''
         },
         mainTodoFilter: 'all',
+        progressionFilter: 'all',
         customLists: [],
         activeCustomListId: null,
         mainBranches: buildInitialBranches(),
@@ -1662,35 +1683,40 @@
     }
 
     function todayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
+    let toastTimer = null;
     function notify(msg) {
-      const el = document.getElementById('toastBanner');
-      const txt = document.getElementById('toastMessage');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._notifyTimer);
-      window._notifyTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastMessage');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg || 'Saved';
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
     }
 
-    function copyToClipboard(text, successMsg = 'Copied to clipboard') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+    function copyToClipboard(text, msg = 'Copied to clipboard') {
       try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
         document.execCommand('copy');
-        notify(successMsg);
-      } catch (e) {
-        notify('Unable to copy');
-      } finally {
         document.body.removeChild(ta);
-      }
+      } catch (e) {}
+      notify(msg);
     }
 
     function writeIndexedDbSnapshot(snapshot) {
@@ -1767,12 +1793,15 @@
     // SIGN-IN GATE & TOP NAVIGATION
     // =====================================================================
     function activateWorkspace(email) {
-      state.email = (email || 'rogeneis30@gmail.com').trim();
+      state.email = (email || 'Ky.psmpc@gmail.com').trim();
       state.signedIn = true;
       saveState();
-      document.getElementById('loginGate').classList.add('hidden');
-      document.getElementById('workspaceShell').classList.remove('hidden');
-      document.getElementById('menuUserEmail').textContent = state.email;
+      const gate = document.getElementById('loginGate');
+      const shell = document.getElementById('workspaceShell');
+      if (gate) gate.classList.add('hidden');
+      if (shell) shell.classList.remove('hidden');
+      const emailEl = document.getElementById('menuUserEmail');
+      if (emailEl) emailEl.textContent = state.email;
       applyVisualPreferences();
       renderWorkspace();
     }
@@ -1785,38 +1814,50 @@
     function signOutToGate() {
       state.signedIn = false;
       saveState();
-      document.getElementById('workspaceShell').classList.add('hidden');
-      document.getElementById('loginGate').classList.remove('hidden');
+      const gate = document.getElementById('loginGate');
+      const shell = document.getElementById('workspaceShell');
+      if (shell) shell.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
     }
 
-    document.getElementById('signInForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = document.getElementById('signInEmailInput').value.trim();
+    function handleSignInSubmit(e) {
+      if (e) e.preventDefault();
+      const inputEl = document.getElementById('signInEmailInput');
       const err = document.getElementById('signInError');
+      const val = (inputEl && inputEl.value ? inputEl.value : '').trim();
       if (!val) {
-        err.textContent = 'Please enter an e-mail address or tap Open Workspace.';
-        err.classList.remove('hidden');
+        if (err) {
+          err.textContent = 'Please enter a workspace e-mail address (e.g. Ky.psmpc@gmail.com).';
+          err.classList.remove('hidden');
+        }
         return;
       }
-      err.classList.add('hidden');
+      if (err) err.classList.add('hidden');
       activateWorkspace(val);
       notify(`Signed in as ${val}`);
-    });
+    }
+
+    const signInFormEl = document.getElementById('signInForm');
+    if (signInFormEl) {
+      signInFormEl.addEventListener('submit', handleSignInSubmit);
+    }
 
     function handleTopIconClick(target) {
       closeOverflowMenu();
       if (target === 'todo') {
         const bar = document.getElementById('todoSubBar');
-        document.getElementById('hrSubBar').classList.add('hidden');
-        bar.classList.remove('hidden');
+        const hrBar = document.getElementById('hrSubBar');
+        if (hrBar) hrBar.classList.add('hidden');
+        if (bar) bar.classList.remove('hidden');
         state.activeSubBar = 'todo';
         if (!['todo', 'requests'].includes(state.view)) {
           switchView('todo');
         }
       } else if (target === 'hr') {
         const bar = document.getElementById('hrSubBar');
-        document.getElementById('todoSubBar').classList.add('hidden');
-        bar.classList.remove('hidden');
+        const todoBar = document.getElementById('todoSubBar');
+        if (todoBar) todoBar.classList.add('hidden');
+        if (bar) bar.classList.remove('hidden');
         state.activeSubBar = 'hr';
         if (!['templates', 'interviews'].includes(state.view)) {
           switchView('templates');
@@ -2579,52 +2620,54 @@
       if (st.done) notify(`Date stamped: ${st.date}`);
     }
 
-    function removeReqItem(branchId, reqId) {
-      const br = state.requestBranches.find((b) => b.id === branchId);
-      if (!br) return;
-      br.requests = br.requests.filter((r) => r.id !== reqId);
-      saveState();
-      renderRequestsSubView();
-      notify('Request removed');
-    }
-
     function quickCopyRequestBranch(branchId) {
       const br = state.requestBranches.find((b) => b.id === branchId);
       if (!br) return;
-      if (!br.requests.length) {
-        copyToClipboard(`${br.name}: No requests yet.`, `Copied ${br.name}`);
-        return;
-      }
       const lines = [
-        `${br.name} — Hiring Requests`,
-        ...br.requests.map((r, i) => {
-          const tot = (r.male || 0) + (r.female || 0);
-          const dep = r.steps && r.steps.deployed && r.steps.deployed.date ? ` | Deployed: ${r.steps.deployed.date}` : '';
-          return `${i + 1}. ${r.requestType} - ${r.position} (${tot} HC: M ${r.male || 0}, F ${r.female || 0}) | Due ${r.deadline}${dep}`;
-        })
+        `Branch Requests — ${br.name}`,
+        ...(br.requests.length
+          ? br.requests.map((r) => {
+              const title = (r.customTitle && r.customTitle.trim())
+                ? r.customTitle.trim()
+                : `${r.requestType || 'Additional'} · ${r.position || 'Kitchen staff'}`;
+              const total = (r.male || 0) + (r.female || 0);
+              return `- ${title} | Headcount: ${total} (M:${r.male || 0}, F:${r.female || 0}) | Deadline: ${r.deadline || 'N/A'}`;
+            })
+          : ['- No open requests'])
       ];
-      copyToClipboard(lines.join('\n'), `Copied ${br.name} summary`);
+      copyToClipboard(lines.join('\n'), `Copied ${br.name} requests`);
     }
 
     function renderRequestsSubView() {
       const grid = document.getElementById('requestBranchCardsGrid');
       if (!grid) return;
-
       grid.innerHTML = state.requestBranches.map((br) => {
         const itemsHtml = br.requests.length
           ? br.requests.map((r) => {
               const totalHc = (r.male || 0) + (r.female || 0);
+              const headerTitle = (r.customTitle && r.customTitle.trim())
+                ? r.customTitle.trim()
+                : `${r.requestType || 'Additional'} · ${r.position || 'Kitchen staff'}`;
               const arrow = r.collapsed ? '&#9656;' : '&#9662;';
-              const cs = r.steps.contractSigning;
-              const ori = r.steps.orientation;
-              const dep = r.steps.deployed;
+              const cs = (r.steps && r.steps.contractSigning) || { done: false, date: '' };
+              const ori = (r.steps && r.steps.orientation) || { done: false, date: '' };
+              const dep = (r.steps && r.steps.deployed) || { done: false, date: '' };
 
               return `
                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
-                    <div>
+                    <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-1.5">
-                    <!-- Edit & Remove buttons directly above Collapse Arrow -->
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase">${esc(r.requestType || 'Additional')}</span>
+                        <h3 class="text-sm font-extrabold text-slate-900">${esc(headerTitle)}</h3>
+                      </div>
+                      <div class="text-xs font-semibold text-slate-700">
+                        Headcount: <span class="font-extrabold text-slate-900">${totalHc}</span> (Male: ${r.male || 0}, Female: ${r.female || 0})
+                      </div>
+                      <div class="text-[11px] font-bold text-slate-500">
+                        Deadline: <span class="text-indigo-700">${esc(r.deadline || 'No deadline')}</span>
+                      </div>
+                    </div>
                     <div class="flex flex-col items-end gap-1 shrink-0">
                       <div class="flex items-center gap-1">
                         <button
@@ -2638,7 +2681,7 @@
                           type="button"
                           onclick="removeReqItem('${esc(br.id)}', '${esc(r.id)}')"
                           title="Remove Request"
-                          class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-600 cursor-pointer"
+                          class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-600 cursor-pointer"
                         >
                           Remove
                         </button>
@@ -2728,10 +2771,65 @@
     // =====================================================================
     // PROGRESSION TRACKER
     // =====================================================================
+    let editingCandidateId = null;
+
+    function setProgressionFilter(f) {
+      state.progressionFilter = f;
+      document.querySelectorAll('.prog-filter-btn').forEach((btn) => {
+        const active = btn.dataset.progFilter === f;
+        btn.className = active
+          ? 'prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 cursor-pointer'
+          : 'prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer';
+      });
+      saveState();
+      renderProgressionView();
+    }
+
+    function openEditCandidate(candId) {
+      const c = state.candidates.find((x) => x.id === candId);
+      if (!c) return;
+      editingCandidateId = candId;
+      renderProgressionView();
+    }
+
+    function cancelEditCandidate() {
+      editingCandidateId = null;
+      renderProgressionView();
+    }
+
+    function saveCandidateEdit(candId) {
+      const c = state.candidates.find((x) => x.id === candId);
+      if (!c) return;
+      const nameEl = document.getElementById(`editCandName-${candId}`);
+      const branchEl = document.getElementById(`editCandBranch-${candId}`);
+      const startEl = document.getElementById(`editCandStart-${candId}`);
+      const deadlineEl = document.getElementById(`editCandDeadline-${candId}`);
+
+      if (nameEl && nameEl.value.trim()) c.name = nameEl.value.trim();
+      if (branchEl && branchEl.value.trim()) c.branch = branchEl.value.trim().toUpperCase();
+      if (startEl && startEl.value) c.startedDate = startEl.value;
+      if (deadlineEl && deadlineEl.value) c.deadline = deadlineEl.value;
+
+      editingCandidateId = null;
+      saveState();
+      renderProgressionView();
+      notify('Candidate updated');
+    }
+
+    function updateCandidateStartDate(candId, newDate) {
+      const c = state.candidates.find((x) => x.id === candId);
+      if (!c || !newDate) return;
+      c.startedDate = newDate;
+      saveState();
+      renderProgressionView();
+      notify('Start date updated');
+    }
+
     document.getElementById('addCandidateForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const nameEl = document.getElementById('candNameInput');
       const brEl = document.getElementById('candBranchInput');
+      const startEl = document.getElementById('candStartDateInput');
       const dlEl = document.getElementById('candDeadlineInput');
       if (!nameEl.value.trim()) return;
 
@@ -2739,8 +2837,8 @@
         id: 'cand-' + Date.now(),
         name: nameEl.value.trim(),
         branch: brEl.value.trim().toUpperCase() || 'GENERAL',
+        startedDate: (startEl && startEl.value) || todayStr(),
         deadline: dlEl.value || '2026-12-31',
-        startedDate: todayStr(),
         deployedDate: '',
         backedOut: false,
         steps: {
@@ -2754,6 +2852,7 @@
 
       nameEl.value = '';
       brEl.value = '';
+      if (startEl) startEl.value = '';
       saveState();
       renderProgressionView();
       notify('Candidate added');
@@ -2802,6 +2901,14 @@
     }
 
     function renderProgressionView() {
+      const activeFilter = state.progressionFilter || 'all';
+      document.querySelectorAll('.prog-filter-btn').forEach((btn) => {
+        const active = btn.dataset.progFilter === activeFilter;
+        btn.className = active
+          ? 'prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 cursor-pointer'
+          : 'prog-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer';
+      });
+
       const total = state.candidates.length;
       const dep = state.candidates.filter((c) => c.steps.deployed).length;
       const pct = total ? Math.round((dep / total) * 100) : 0;
@@ -2809,9 +2916,19 @@
       document.getElementById('progPctLabel').textContent = `${pct}%`;
       document.getElementById('progBar').style.width = `${pct}%`;
 
+      const filteredCandidates = state.candidates.filter((c) => {
+        if (activeFilter === 'done') return !!c.steps.deployed;
+        if (activeFilter === 'not_done') return !c.steps.deployed;
+        return true;
+      });
+
       const listEl = document.getElementById('candidateCardsList');
-      if (!state.candidates.length) {
-        listEl.innerHTML = `<p class="py-6 text-center text-xs sm:text-sm text-slate-400">No candidates in the progression list yet. Add one above.</p>`;
+      if (!filteredCandidates.length) {
+        listEl.innerHTML = `<p class="py-6 text-center text-xs sm:text-sm text-slate-400">${
+          state.candidates.length
+            ? 'No candidates match this filter.'
+            : 'No candidates in the progression list yet. Add one above.'
+        }</p>`;
         return;
       }
 
@@ -2822,28 +2939,72 @@
         { key: 'orientation', label: '4. BRAND ORIENTATION' }
       ];
 
-      listEl.innerHTML = state.candidates.map((c) => {
+      listEl.innerHTML = filteredCandidates.map((c) => {
         const badge = getDeadlineBadge(c.deadline);
         const doneCount = Object.values(c.steps).filter(Boolean).length;
+        const isEditing = editingCandidateId === c.id;
 
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div class="space-y-1 flex-1 min-w-[220px]">
                 <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    c.steps.deployed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                  }">${c.steps.deployed ? 'DONE' : 'NOT DONE'}</span>
                   <span class="text-sm font-extrabold text-slate-900">${esc(c.name)}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}">${esc(badge.text)} (${esc(c.deadline)})</span>
                   ${c.backedOut ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">BACKED OUT</span>` : ''}
                   ${c.deployedDate ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Deployed: ${esc(c.deployedDate)}</span>` : ''}
                 </div>
-                <div class="text-xs text-slate-500 mt-0.5">Target Branch: <strong>${esc(c.branch)}</strong> &bull; Started: ${esc(c.startedDate)} &bull; ${doneCount}/5 steps</div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>Target Branch: <strong>${esc(c.branch)}</strong></span>
+                  <span>&bull;</span>
+                  <label class="inline-flex items-center gap-1 font-semibold text-slate-600">
+                    <span>Start:</span>
+                    <input
+                      type="date"
+                      value="${esc(c.startedDate || '')}"
+                      onchange="updateCandidateStartDate('${esc(c.id)}', this.value)"
+                      class="px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-indigo-700"
+                    />
+                  </label>
+                  <span>&bull;</span>
+                  <span>${doneCount}/5 steps</span>
+                </div>
               </div>
 
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openEditCandidate('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-bold text-indigo-700 cursor-pointer">Edit</button>
                 <button type="button" onclick="toggleCandidateBackedOut('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-xs font-bold text-rose-700 cursor-pointer">Backed Out</button>
                 <button type="button" onclick="removeCandidate('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Remove</button>
               </div>
             </div>
+
+            ${isEditing ? `
+              <div class="p-3 rounded-xl bg-white border border-indigo-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                <div class="sm:col-span-3">
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Candidate Name</label>
+                  <input id="editCandName-${esc(c.id)}" type="text" value="${esc(c.name)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Target Branch</label>
+                  <input id="editCandBranch-${esc(c.id)}" type="text" value="${esc(c.branch)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Start Date</label>
+                  <input id="editCandStart-${esc(c.id)}" type="date" value="${esc(c.startedDate || '')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Deadline</label>
+                  <input id="editCandDeadline-${esc(c.id)}" type="date" value="${esc(c.deadline || '')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-1.5">
+                  <button type="button" onclick="saveCandidateEdit('${esc(c.id)}')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">Save</button>
+                  <button type="button" onclick="cancelEditCandidate()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+                </div>
+              </div>
+            ` : ''}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/80">
               ${stepDefs.map((sd) => `
@@ -2859,7 +3020,7 @@
                 <input type="checkbox" ${c.steps.deployed ? 'checked' : ''} onchange="toggleCandidateStep('${esc(c.id)}', 'deployed')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
                 <span>5. DEPLOYED (Auto-Date)</span>
               </label>
-              <span class="text-xs font-bold text-emerald-700">${c.deployedDate ? esc(c.deployedDate) : ''}</span>
+              <span class="text-xs font-bold text-emerald-700">${c.deployedDate ? `Auto-Date: ${esc(c.deployedDate)}` : ''}</span>
             </div>
           </div>
         `;
